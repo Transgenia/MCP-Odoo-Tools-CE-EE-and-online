@@ -8,6 +8,7 @@ import importlib.util
 import re
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
 import pytest
@@ -51,6 +52,35 @@ def test_probe_keeps_the_saas_line() -> None:
     assert facts.series == (19, 1)
     assert facts.edition == "enterprise" and facts.deployment == "saas"
     assert resolve_field("res.partner", "company_type", facts) is None
+
+
+@pytest.mark.parametrize(
+    "payload,observed,rules,in_range",
+    [
+        ({"server_version": f"{major}.0"}, (major, 0), (major, 0), True)
+        for major in range(10, 20)
+    ] + [
+        ({"server_version": "20.0+e"}, (20, 0), (19, 99), False),
+        ({"server_version_info": [20, 0, 0, "final", 0, ""]}, (20, 0), (19, 99), False),
+        ({"server_version": "saas~20.2+e"}, (20, 2), (19, 99), False),
+        ({"server_version": "saas~18.4+e"}, (18, 4), (18, 4), True),
+        ({"server_version": "9.0"}, (9, 0), (10, 0), False),
+        ({}, None, (19, 0), None),
+        ({"server_version": "unknown"}, None, (19, 0), None),
+    ],
+)
+def test_version_distinguishes_observed_release_from_applied_rules(
+    payload: dict[str, Any], observed: tuple[int, int] | None,
+    rules: tuple[int, int], in_range: bool | None,
+) -> None:
+    facts = probe("https://odoo.example", payload)
+    session = SimpleNamespace(uid=2, facts=lambda: facts, transport=SimpleNamespace(active="xmlrpc"))
+    result = odoo_version(ToolContext(session=session, manager=None), {})
+    assert result["version"] == rules[0]  # v1.6.6 callers still see their original major
+    assert result["raw_version"] == payload.get("server_version", "")
+    assert result["observed_version"] == ({"major": observed[0], "minor": observed[1]} if observed else None)
+    assert result["compatibility"] == {"rules_major": rules[0], "rules_minor": rules[1],
+                                       "within_documented_majors": in_range}
 
 
 def test_saas_lines_sort_between_stable_series() -> None:

@@ -112,7 +112,12 @@ Then:
    policy. Say so, run the copies check of step 0 (this is Claude Code), and stop
    here.
 
-   Otherwise report: `version`, `edition`
+   Otherwise report the server's `observed_version` (major and minor). If it
+   is null, say the version is unconfirmed. On older plugins use `raw_version`
+   when present. The legacy `version` field selects compatibility rules and
+   can be clamped. When `compatibility.within_documented_majors` is false,
+   identify the rules major separately and say the target is outside the
+   documented Odoo 10-19 range. Also report `edition`
    (community/enterprise), `deployment` (onprem/saas), `transport` (`json2`,
    `jsonrpc`, `xmlrpc` or `jsonrpc(auto)`) and, when it is not null,
    `transport_notice`: Odoo 19 deprecates `/xmlrpc` and `/jsonrpc` and Odoo 22
@@ -136,9 +141,17 @@ Call `odoo_connections` and list active sessions.
 
 ## 3. Data access
 
-Do a bounded sanity read to confirm data access:
-`odoo_search_read { "model": "res.partner", "fields": ["name"], "limit": 1 }`.
-Then call the read-only `odoo_online_profile` and add to the table its `series`
+Use the technical model the user wants to read. If none is specified, ask for
+one or finish with version and policy only. When available and permitted,
+`odoo_access_check` with `operations: ["read"]` reports the model-level right.
+Run this probe only on the selected model (replace the placeholder):
+`odoo_search_read { "model": "<selected_model>", "domain": [["id", "=", 0]], "fields": ["id"], "limit": 1 }`.
+An empty reply confirms this query completed. It does not establish which
+business records are visible. Distinguish a plugin policy refusal, an Odoo
+access denial, a connection error and an inconclusive check. Do not try a
+different model, request broader permissions or retrieve contacts as a fallback.
+
+For an explicitly requested detailed Online diagnosis, call the read-only `odoo_online_profile` and add to the table its `series`
 (e.g. `saas~19.2` on Odoo Online), `deployment_confidence` and any `hints` (for
 example an API key that expires soon). When `deployment` is `saas`, also list its
 `online_hints`. Only now, if Odoo refused the connection, do the Odoo-side checks

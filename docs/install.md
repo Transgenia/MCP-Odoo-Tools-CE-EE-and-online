@@ -121,7 +121,7 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/deploy_local.py" sandbox status|down|logs
 python3 "${CLAUDE_PLUGIN_ROOT}/scripts/deploy_local.py" sandbox destroy --yes
 
 # container mode: the MCP server without a local Python
-docker run -i --rm --env-file ~/.odoo-tools/mcp/odoo.env ghcr.io/transgenia/odoo-mcp-tools:1.6.6
+docker run -i --rm --env-file ~/.odoo-tools/mcp/odoo.env ghcr.io/transgenia/odoo-mcp-tools:1.6.7
 ```
 
 The sandbox binds Odoo to `127.0.0.1:8069` (change with `--port`), uses the
@@ -189,7 +189,7 @@ audit folder writable by the container's user (`mcp`):
 
 docker run -i --rm --env-file ./odoo.env \
   -v ~/.config/odoo-tools/policy.json:/policy/policy.json:ro \
-  -v ~/.odoo-tools/audit:/audit ghcr.io/transgenia/odoo-mcp-tools:1.6.6
+  -v ~/.odoo-tools/audit:/audit ghcr.io/transgenia/odoo-mcp-tools:1.6.7
 ```
 
 Without an audit folder the audit lines go to `docker logs`. A remote HTTP mode, where the
@@ -199,4 +199,7 @@ roadmap and needs its own design.
 ## Verify
 
 Call `odoo_version` (or run `/odoo-tools:odoo-doctor`). A successful response
-reporting version/edition/deployment/transport confirms the setup end-to-end.
+reporting edition, deployment and transport confirms sign-in. Read `observed_version`
+for the server series and `compatibility` for the rules used. An empty ID-only
+query against the requested model checks its read path without retrieving
+customer names. Record-level visibility depends on Odoo record rules.

@@ -4,6 +4,16 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/) and
 [Semantic Versioning](https://semver.org/).
 
+## [1.6.7] - Unreleased
+
+### Fixed
+
+- `odoo_version` distinguishes the observed server major/minor from the compatibility rules in use.
+  Odoo 20 reports as observed 20.0 with the existing 19/99 rules and an out-of-range marker.
+  The legacy `version` field retains its previous meaning. Documented coverage remains Odoo 10-19.
+- Standard doctor, setup verification and connection discovery check the requested model using
+  an ID-only query that returns no business records, instead of retrieving contact names.
+
 ## [1.6.6] - 2026-11-25
 
 ### Documentation

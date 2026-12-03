@@ -277,11 +277,23 @@ Otherwise the connection works end to end. Report the version, edition
 (community/enterprise), deployment (onprem/saas) and active transport, and
 `plugin.copy`. On Odoo 19+ the transport should be `json2`; a `transport_notice`
 means the deprecated endpoints are in use (typically no API key set), and it
-says how to fix that. Then a bounded read:
-`odoo_search_read { "model": "res.partner", "fields": ["name"], "limit": 3 }`.
+says how to fix that. Report the server's `observed_version` (null means
+unconfirmed), or `raw_version` on an older plugin. A false
+`compatibility.within_documented_majors` flags a release outside the documented
+range. The legacy `version` value is the rules major, not evidence of the target's version.
+
+Use the technical model the user wants to read. If none is specified, ask for
+one or finish with version and policy only. When available and permitted,
+`odoo_access_check` with `operations: ["read"]` reports the model-level right.
+Run this probe only on the selected model (replace the placeholder):
+`odoo_search_read { "model": "<selected_model>", "domain": [["id", "=", 0]], "fields": ["id"], "limit": 1 }`.
+An empty reply confirms this query completed. It does not establish which
+business records are visible. Distinguish a plugin policy refusal, an Odoo
+access denial, a connection error and an inconclusive check. Do not try a
+different model, request broader permissions or retrieve contacts as a fallback.
 
 **Odoo Online** (`deployment` saas, or a `saas~` version such as `saas~19.2`):
-also call `odoo_online_profile`. Show the user its `series`, when their API
+if the user wants detailed Online diagnostics, call `odoo_online_profile`. Show the user its `series`, when their API
 key expires (`api_keys`, `hints`) and the `online_hints` (Custom plan, about 1
 call per second, the daily e-mail limit, data modules only).
 

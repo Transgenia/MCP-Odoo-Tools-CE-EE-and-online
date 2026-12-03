@@ -110,6 +110,8 @@ def _now() -> datetime.datetime:
 
 def _series(ctx: ToolContext, facts: EnvFacts) -> Series:
     """The unclamped ``(major, minor)``: a 20.0 target stays 20.0 here."""
+    if facts.observed_series is not None:
+        return facts.observed_series
     series = getattr(getattr(ctx.session, "transport", None), "series", None)
     if isinstance(series, tuple) and len(series) == 2:
         return series

@@ -283,3 +283,9 @@ def test_an_inline_copy_is_named_where_users_and_claude_look() -> None:
     windows = (ROOT / ".github/workflows/windows-launch.yml").read_text(encoding="utf-8")
     assert 'python: "3.15"' in windows
     assert (ROOT / "evals/inline-copy-report/prompt.md").is_file()
+def test_standard_connection_probes_only_the_selected_model_with_no_business_rows() -> None:
+    for rel in ("commands/odoo-doctor.md", "skills/odoo-setup-mcp/SKILL.md", "skills/odoo-connect/SKILL.md"):
+        text = (ROOT / rel).read_text(encoding="utf-8")
+        assert '"model": "<selected_model>", "domain": [["id", "=", 0]], "fields": ["id"], "limit": 1' in text
+        assert '"model": "res.partner", "fields": ["name"]' not in text
+        assert "observed_version" in text

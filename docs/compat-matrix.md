@@ -1,5 +1,15 @@
 # Compatibility matrix (Odoo 10-19)
 
+`odoo_version.observed_version` reports the server's major and minor before
+normalisation. An unrecognised version payload yields null. `raw_version`
+preserves the server string. The legacy integer `version` remains the major used
+by the rules. `compatibility` makes that choice explicit with `rules_major`,
+`rules_minor` and `within_documented_majors` (true, false or unknown/null).
+For a 20.0 server, the observed pair is 20/0 and the rules pair is 19/99. The
+99 is an internal ordering sentinel, not an Odoo release. These diagnostics
+do not extend the validated product range. The transport uses the real series.
+
+
 The MCP server resolves model/field names and capabilities per detected version,
 edition and deployment. The authoritative, testable source is
 [`server/src/odoo_mcp/compat/deltas.py`](../server/src/odoo_mcp/compat/deltas.py);
