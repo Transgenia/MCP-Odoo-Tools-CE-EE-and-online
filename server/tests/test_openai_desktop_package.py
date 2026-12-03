@@ -4,6 +4,7 @@ import importlib.util
 import json
 import os
 import secrets
+import struct
 import subprocess
 import sys
 from pathlib import Path
@@ -41,6 +42,12 @@ def test_archive_matches_the_local_marketplace_and_is_reproducible(tmp_path):
         assert spec["args"][-1] == "${PLUGIN_ROOT}/desktop.py" and "env" not in spec
         assert json.loads(bundle.read("plugin.json"))["version"] == json.loads(
             (ROOT / ".claude-plugin/plugin.json").read_text(encoding="utf-8"))["version"]
+        ui = json.loads(bundle.read("plugin.json"))["extensions"]["com.openai"]["interface"]
+        assert len(ui["shortDescription"]) <= 30 and 0 < len(ui["displayName"]) <= 30
+        assert all(ui[k].startswith("https://") for k in ("websiteURL", "supportURL", "privacyPolicyURL", "termsOfServiceURL"))
+        icon = bundle.read(ui["logo"].removeprefix("./"))
+        assert icon == (ROOT / "distribution/directory/.claude-plugin/icon.png").read_bytes()
+        assert icon.startswith(b"\x89PNG\r\n\x1a\n") and struct.unpack(">II", icon[16:24]) == (512, 512)
         assert bundle.read("server/src/odoo_mcp/tools/meta.py") == package.source(ROOT / "server/src/odoo_mcp/tools/meta.py")
     (market / "plugins" / package.NAME / "private.env").touch()
     with pytest.raises(ValueError, match="fresh output"):

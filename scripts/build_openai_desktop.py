@@ -21,7 +21,8 @@ def encoded(value) -> bytes:
 def source(path: Path) -> bytes:
     if path.is_symlink() or not path.is_file():
         raise ValueError(f"Expected a source file: {path.name}")
-    return path.read_bytes().replace(b"\r\n", b"\n")
+    data = path.read_bytes()
+    return data if path.suffix == ".png" else data.replace(b"\r\n", b"\n")
 
 
 def package_files(root: Path, command: str) -> tuple[str, dict[str, bytes]]:
@@ -33,9 +34,12 @@ def package_files(root: Path, command: str) -> tuple[str, dict[str, bytes]]:
     meta = {"name": NAME, "version": version, "description": "Read-only access to your Odoo instance from ChatGPT Desktop.",
             "author": {"name": "Transgenia"}}
     ui = {"displayName": "Odoo Tools Desktop", "developerName": "Transgenia", "category": "Productivity",
-          "shortDescription": "Connect to Odoo and verify a count locally",
+          "shortDescription": "Read your Odoo ERP locally",
           "longDescription": "Inspect the Odoo version, verify an authorized read and count matching records in a local chat.",
-          "defaultPrompt": "Verify my Odoo connection with Odoo Tools Desktop."}
+          "defaultPrompt": "Verify my Odoo connection with Odoo Tools Desktop.",
+          "websiteURL": upstream["homepage"], "supportURL": upstream["supportUrl"],
+          "privacyPolicyURL": upstream["privacyPolicyUrl"], "termsOfServiceURL": upstream["termsOfServiceUrl"],
+          "logo": "./assets/icon.png", "composerIcon": "./assets/icon.png"}
     portable = {"$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json", **meta,
                 "extensions": {"com.openai": {"interface": ui}}}
     spec = {"$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json", "mcpServers": {
@@ -44,6 +48,7 @@ def package_files(root: Path, command: str) -> tuple[str, dict[str, bytes]]:
     files = {"plugin.json": encoded(portable), "mcp.json": encoded(spec),
              ".codex-plugin/plugin.json": encoded({**meta, "interface": ui, "mcpServers": "./mcp.json", "skills": "./skills/"}),
              "desktop.py": source(package / "desktop.py"), "README.md": source(package / "README.md"),
+             "assets/icon.png": source(root / "distribution/directory/.claude-plugin/icon.png"),
              f"skills/{NAME}/SKILL.md": source(package / "skills" / NAME / "SKILL.md"),
              "server/run_stdio.py": source(root / "server" / "run_stdio.py")}
     for legal in ("LICENSE", "NOTICE", "PRIVACY.md", "TERMS-OF-USE.en.md", "TERMS-OF-USE.es.md"):
