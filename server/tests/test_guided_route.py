@@ -414,6 +414,9 @@ def test_each_series_gets_its_postgres_and_platform(tmp_path: Path, version: str
     assert env["ODOO_IMAGE"] == f"odoo:{version}"
     assert env["POSTGRES_IMAGE"] == f"postgres:{postgres}"
     assert env["ODOO_PLATFORM"] == platform_
+    conf = (tmp_path / version / "odoo.conf").read_text()
+    assert ("http_interface = 0.0.0.0" in conf) == (int(version.split(".")[0]) >= 20)
+    assert "127.0.0.1:${ODOO_PORT:?}:8069" in dl.COMPOSE_FILE
 
 
 def test_every_offered_series_is_mapped_and_mirrored() -> None:

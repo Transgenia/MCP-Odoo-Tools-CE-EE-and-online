@@ -14,6 +14,9 @@ on:
     paths:
       - "scripts/deploy_local.py"
       - "scripts/sandbox_smoke.py"
+      - "scripts/smoke_openai_desktop.py"
+      - "scripts/build_openai_desktop.py"
+      - "distribution/openai-desktop/**"
       - "server/**"
       - ".github/workflows/sandbox-matrix.yml"
   schedule:
@@ -62,6 +65,10 @@ jobs:
         run: |
           V="${{ matrix.odoo }}"
           python3 scripts/sandbox_smoke.py --dir "$RUNNER_TEMP/sandbox" --expect "${V%%.*}" --install-automation
+      - name: Portable desktop bundle (local stdio and read-only counts)
+        run: |
+          V="${{ matrix.odoo }}"
+          python3 scripts/smoke_openai_desktop.py --dir "$RUNNER_TEMP/sandbox" --expect "${V%%.*}"
       - name: Odoo logs (on failure)
         if: failure()
         run: python3 scripts/deploy_local.py sandbox logs --dir "$RUNNER_TEMP/sandbox" --tail 200 || true

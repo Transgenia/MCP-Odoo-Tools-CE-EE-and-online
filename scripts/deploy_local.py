@@ -453,8 +453,12 @@ class Sandbox:
         self.compose_file.write_text(COMPOSE_FILE, encoding="utf-8")
         # Bind-mounted into the container, which runs as another uid: it must be
         # readable there. The 0700 directory keeps other host users out.
-        _write_private(self.conf_file, ODOO_CONF.format(master=env["ODOO_MASTER_PASSWORD"]),
-                       mode=0o644)
+        conf = ODOO_CONF.format(master=env["ODOO_MASTER_PASSWORD"])
+        if int(version.split(".", 1)[0]) >= 20:
+            # Odoo 20 listens on the container loopback by default. Docker routes the
+            # published port to its network interface; the HOST binding remains 127.0.0.1.
+            conf += "http_interface = 0.0.0.0\n"
+        _write_private(self.conf_file, conf, mode=0o644)
         return env
 
     def write_env(self, env: dict[str, str]) -> None:
