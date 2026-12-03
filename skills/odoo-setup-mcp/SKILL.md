@@ -114,8 +114,12 @@ a terminal.
   matrix says Cowork "doesn't prompt for values" and ignores an MCP server whose
   options have no default, and chat ignores a plugin's local MCP server. The install is
   fine and the skills and commands loaded, but they cannot reach Odoo without the
-  tools. Say it plainly, tell the user nothing is wrong with their account, and
-  offer:
+  tools. This explains an empty connector panel. If the CLI already works in
+  Cowork, keep the existing CLI and skip CLI setup. It reads its private
+  `.env` from its installation folder on each run. Later sessions can reuse it
+  if they can access that same persistent folder. Values supplied only to a
+  shell session expire with that session. CLI success confirms only the CLI
+  connection. For the plugin's MCP tools, offer:
   1. **Claude Code on their computer** (recommended): a terminal, VS Code,
      JetBrains, or a **local** session of the Code tab of Claude Desktop (not a
      cloud session, which lacks the options saved on their computer). A plugin
@@ -126,9 +130,12 @@ a terminal.
      the scope of their user account. Claude Code needs no administrator rights:
      its native installer puts it in the user's home folder. On a Team or
      Enterprise plan the organization decides which plugins its members get and
-     whether the Code tab offers local sessions. Continue from Step 1B.
+     whether the Code tab offers local sessions. If the synced plugin appears,
+     use it without installing another copy. Continue from Step 1B: the options
+     entered in Step 1C stay on the same computer, with the key in its secure
+     credential store.
   2. **Cowork only: the CLI fallback**, `/odoo-tools:odoo-setup-cli` (Node 18+),
-     when the session can run Node, reach their Odoo, and the user can edit the
+     for a first-time CLI setup when the session can run Node, reach their Odoo, and the user can edit the
      CLI's `.env` file themselves. The key must not be typed into the chat: advise
      a dedicated, least-privilege, short-lived API key. Not in Claude chat, which
      has no safe place to enter the key.

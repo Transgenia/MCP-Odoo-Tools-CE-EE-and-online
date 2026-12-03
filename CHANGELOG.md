@@ -17,6 +17,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/) and
   The external API on Enterprise and Online still depends on edition, subscription and access rights.
 - Standard doctor, setup verification and connection discovery check the requested model using
   an ID-only query that returns no business records, instead of retrieving contact names.
+- Cowork setup and doctor explain how to keep a working CLI connection when the
+  connector panel is empty and where to save MCP options in local Claude Code.
+  Repeating the CLI setup preserves its existing settings ([#48](https://github.com/Transgenia/MCP-Odoo-Tools-CE-EE-and-online/issues/48)).
 
 ## [1.6.6] - 2026-11-25
 

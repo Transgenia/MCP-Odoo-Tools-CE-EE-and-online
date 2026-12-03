@@ -13,9 +13,14 @@ no form for the connection options.
 from __future__ import annotations
 
 import json
+import os
 import re
+import shutil
+import subprocess
 from pathlib import Path
 from typing import Any
+
+import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 _REFERENCE = re.compile(r"\$\{user_config\.([A-Za-z0-9_]+)\}")
@@ -248,6 +253,37 @@ def test_a_cloud_session_is_not_promised_the_odoo_tools() -> None:
     local = [cells for surface, cells in rows.items() if "local session" in surface]
     assert len(local) == 1 and local[0][0].strip("*").startswith("Yes")
     # the hook's notes say "a local session" too: test_session_start_hook.SURFACE
+
+
+@pytest.mark.parametrize(("path", "start", "end"), [
+    ("commands/odoo-doctor.md", "3. **Cowork or Claude chat:**", "4. **A cloud session**"),
+    ("skills/odoo-setup-mcp/SKILL.md", "- **2 or 3: Cowork or Claude chat.", "## Phase 1"),
+])
+def test_empty_cowork_panel_with_a_working_cli(path: str, start: str, end: str) -> None:
+    guide = (ROOT / path).read_text(encoding="utf-8")
+    route = " ".join(guide.split(start, 1)[1].split(end, 1)[0].lower().split())
+    for instruction in ("empty connector panel", "if the cli already works",
+                        "existing cli", "same persistent", "local", "same computer",
+                        "secure credential store", "without installing another copy"):
+        assert instruction in route, instruction
+
+
+def test_cli_setup_preserves_existing_settings_when_repeated(tmp_path: Path) -> None:
+    sh = shutil.which("sh")
+    if not sh:
+        pytest.skip("a POSIX shell is required to execute the documented snippet")
+    setup = (ROOT / "skills/odoo-setup-cli/SKILL.md").read_text(encoding="utf-8")
+    script = setup.split("## Step 4", 1)[1].split("```bash\n", 1)[1].split("```", 1)[0]
+    cli_dir = tmp_path / ".claude/tools/odoo-cli"
+    cli_dir.mkdir(parents=True)
+    env = {**os.environ, "HOME": tmp_path.as_posix()}
+    subprocess.run([sh, "-c", script], env=env, check=True)
+    settings = cli_dir / ".env"
+    assert "ODOO_URL=<url>" in settings.read_text(encoding="utf-8")
+    configured = b"SAMPLE_SETTING=keep\r\n"
+    settings.write_bytes(configured)
+    subprocess.run([sh, "-c", script], env=env, check=True)
+    assert settings.read_bytes() == configured
 
 
 # --- 1.6.1: a copy the Claude desktop app loaded (a Windows user, 2026-11-08)

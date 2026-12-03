@@ -56,13 +56,21 @@ Then:
    `user_config_unsupported` is the app's own name for this case: expected, on
    macOS and Windows alike, and not a fault of the plugin or the app, so never
    present it as a bug to report. Updating the plugin does not change it: every
-   version needs the connection options. Offer, in this order:
+   version needs the connection options. This also explains an empty connector
+   panel. If the CLI already works in Cowork, keep using the existing CLI. Its
+   settings can be reused across sessions that have access to the same persistent
+   CLI folder and its private `.env`. Values entered only for one shell session
+   expire with that session. A successful CLI read confirms only the CLI path.
+   For the plugin's MCP tools, offer, in this order:
    1. A **local** session of the **Code** tab of Claude Desktop (on the user's
       computer, not a cloud session), or Claude Code. The plugin installed on
       their Claude account appears there as a synced plugin when they sign in with
-      the same account. If it does not, they install it for their user: **+** >
+      the same account. Use that plugin without installing another copy. If it
+      does not appear, they install it for their user: **+** >
       **Add plugins** in a local session, with the scope of their user account.
-      Then run `/odoo-tools:odoo-setup-mcp`. Claude Code itself
+      Run `/odoo-tools:odoo-setup-mcp` there once. The saved connection options
+      stay on the same computer; the key is held in its secure credential store.
+      Claude Code itself
       needs no administrator rights on the computer; on a Team or Enterprise plan
       the organization decides which plugins its members get and whether the
       Code tab offers local sessions.

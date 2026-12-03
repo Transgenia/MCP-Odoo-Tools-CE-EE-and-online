@@ -40,13 +40,16 @@ cp "$PLUGIN_CLI/src/commands/"*.ts "$CLI_DIR/src/commands/"
 
 ## Step 4 — Credentials (.env)
 
-Create the file with placeholders only, readable by the current user alone
+If the CLI already connects, keep its existing settings and skip this step.
+On first setup, create the file with placeholders only, readable by the current user alone
 (`umask 077` in a subshell, so it does not leak into the rest of the session).
 Fill in the URL, database and login with the user; **do not ask for the API key
 or password in the chat and never write the secret yourself**:
 
 ```bash
-( umask 077; cat > "$HOME/.claude/tools/odoo-cli/.env" << 'ENVEOF'
+settings="$HOME/.claude/tools/odoo-cli/.env"
+if [ ! -e "$settings" ] && [ ! -L "$settings" ]; then
+  ( umask 077; set -C; cat > "$settings" << 'ENVEOF'
 ODOO_URL=<url>
 ODOO_DB=<db>
 ODOO_USER=<login-email>
@@ -55,6 +58,7 @@ ODOO_API_KEY=<api-key>        # Odoo >= 14 (recommended); ignored on older lines
                               # account password — those versions have no API keys
 ENVEOF
 )
+fi
 ```
 
 Then tell the user to open `~/.claude/tools/odoo-cli/.env` in their own editor
