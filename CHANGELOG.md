@@ -9,8 +9,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/) and
 ### Fixed
 
 - `odoo_version` distinguishes the observed server major/minor from the compatibility rules in use.
-  Odoo 20 reports as observed 20.0 with the existing 19/99 rules and an out-of-range marker.
-  The legacy `version` field retains its previous meaning. Documented coverage remains Odoo 10-19.
+  The legacy `version` field still reports the rules major. Odoo 20 now selects its own
+  20.0 rules; 21.0 and higher select the newest compatibility rules (20/99).
+- Extend Standard's Community sandbox and release matrix to 20.0. Its database
+  is initialized locally through the Odoo CLI, as Odoo 20 removed database RPC.
+  Grouped reads use `formatted_read_group`; the restored ORM `read_group` name has a new signature.
+  The external API on Enterprise and Online still depends on edition, subscription and access rights.
 - Standard doctor, setup verification and connection discovery check the requested model using
   an ID-only query that returns no business records, instead of retrieving contact names.
 

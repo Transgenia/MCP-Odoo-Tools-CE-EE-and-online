@@ -4,7 +4,7 @@
 
 Odoo 16+ exposes ``update_field_translations``; older versions require writing
 the field under a language context. The compat capability check selects the
-right path so a single tool works on 10-19.
+right path so a single tool works on 10-20.
 """
 
 from __future__ import annotations

@@ -1,7 +1,7 @@
 # odoo-mcp-tools (server)
 
 Clean-room MIT MCP server for Odoo — Community, Enterprise and online (SaaS),
-across major versions **10 to 19**. This is the Python package that backs the
+across major versions **10 to 20**. This is the Python package that backs the
 `MCP-Odoo-Tools-CE-EE-and-online` Claude plugin.
 
 It exposes 28 generic Odoo tools (search / read / search_read / create / write /

@@ -1,7 +1,7 @@
 ---
 name: odoo-setup-mcp
 description: >-
-  START HERE. The guided route of the odoo-tools plugin by Transgenia: setup, training, daily use and deployment of Claude + Odoo (Community, Enterprise, Odoo Online, versions 10-19). Use when the user installs the plugin, asks how to start, how to connect Odoo, wants to learn or practice, wants a local sandbox, is taking it to their team or production, or when odoo_version fails or the Odoo tools are missing (for example an empty "odoo — Runs in each session" panel under the plugin's Connectors tab, or the app reports its server as not_started with the reason user_config_unsupported). Any Python 3.9 or newer runs the server, 3.15 included: never suggest another version. Also when odoo_version answers without a `policy` block, or Configure options shows no Permission profile: an odoo-tools copy older than 1.5.0 answered (often a second copy), so stop before any write and run the copies check (run_stdio.py --check-copies).
+  START HERE. The guided route of the odoo-tools plugin by Transgenia: setup, training, daily use and deployment of Claude + Odoo (Community, Enterprise, Odoo Online, versions 10-20). Use when the user installs the plugin, asks how to start, how to connect Odoo, wants to learn or practice, wants a local sandbox, is taking it to their team or production, or when odoo_version fails or the Odoo tools are missing (for example an empty "odoo — Runs in each session" panel under the plugin's Connectors tab, or the app reports its server as not_started with the reason user_config_unsupported). Any Python 3.9 or newer runs the server, 3.15 included: never suggest another version. Also when odoo_version answers without a `policy` block, or Configure options shows no Permission profile: an odoo-tools copy older than 1.5.0 answered (often a second copy), so stop before any write and run the copies check (run_stdio.py --check-copies).
 ---
 
 # odoo-tools — guided route (start here)
@@ -353,7 +353,7 @@ Show this map and offer to try any item:
 | Ask anything about the data | just ask — the `odoo` agent and the MCP tools answer |
 | Health check of the connection | `/odoo-doctor` |
 | Export records (CSV/JSON) | `/odoo-export` |
-| Version differences 10-19 | `/odoo-tools:odoo-crossversion` |
+| Version differences 10-20 | `/odoo-tools:odoo-crossversion` |
 | Custom fields / automations | `/odoo-tools:odoo-studio-style` |
 | Migration planning between versions | the `odoo-migrator` agent |
 | Local sandbox: start / stop / status | `/odoo-tools:deploy-local status` |

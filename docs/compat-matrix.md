@@ -1,13 +1,20 @@
-# Compatibility matrix (Odoo 10-19)
+# Compatibility matrix (Odoo 10-20)
 
 `odoo_version.observed_version` reports the server's major and minor before
 normalisation. An unrecognised version payload yields null. `raw_version`
 preserves the server string. The legacy integer `version` remains the major used
 by the rules. `compatibility` makes that choice explicit with `rules_major`,
 `rules_minor` and `within_documented_majors` (true, false or unknown/null).
-For a 20.0 server, the observed pair is 20/0 and the rules pair is 19/99. The
-99 is an internal ordering sentinel, not an Odoo release. These diagnostics
-do not extend the validated product range. The transport uses the real series.
+A 20.0 server selects rules 20/0. A newer major such as 21.0 selects
+20/99 and reports its observed pair (21/0) outside the documented range.
+The 99 is an internal ordering sentinel. The transport uses the real series.
+
+**Odoo 20 evidence by edition.** The Community sandbox exercises JSON-2 with
+a local API key and real records. Enterprise on-premise and Online Custom use
+the external API subject to the user's rights and subscription. Enterprise-only
+models and Online tenant-specific workflows need tests on the relevant licensed
+instance; the CE sandbox does not validate them. The plugin runs on the user's
+computer and calls the selected ERP, without a hosted Transgenia MCP endpoint.
 
 
 The MCP server resolves model/field names and capabilities per detected version,
@@ -19,7 +26,7 @@ this page summarizes it.
 
 - **Version** — major and minor from the `common.version()` keys
   (`server_version_info`, or parsed from `server_version`), major clamped to
-  10-19 for the tables. The minor is 0 on a stable series and N on Odoo
+  10-20 for the tables. The minor is 0 on a stable series and N on Odoo
   Online's `saas~<major>.N` lines, which sit between two stable series:
   18.0 < saas~18.1 < … < saas~18.4 < 19.0. With `ODOO_TRANSPORT_PREF` `auto`
   or `json2` the version is read without signing in and without a deprecated
@@ -49,7 +56,7 @@ For a **rename** (e.g. `stock.package`) you may pass either name and the resolve
 returns the one valid on the target version.
 
 > **Accounting is a merge, not a rename.** `account.move` (journal entries) exists
-> on **all** versions 10-19. On v10-12 `account.invoice` (invoices) is a **separate
+> on **all** versions 10-20. On v10-12 `account.invoice` (invoices) is a **separate
 > model** that was folded into `account.move` at v13. The resolver therefore:
 >
 > - maps `account.invoice` -> `account.move` only on **v13+** (where the invoice
@@ -89,14 +96,14 @@ transport still falls back to XML-RPC when a proxy blocks or alters `/jsonrpc`.
 
 | Method | Change | Use instead |
 |--------|--------|-------------|
-| `name_get` | deprecated at v17, removed at v18 | read `display_name` (10-19) |
+| `name_get` | deprecated at v17, removed at v18 | read `display_name` (10-20) |
 | `read_group` (classic) | deprecated in 19.0; **absent on saas~19.1 to saas~19.4**; back in 20.0 with the `_read_group` signature (`domain, groupby, aggregates, having, offset, limit, order`, returning tuples) | `formatted_read_group` (saas~18.4+) |
 | `formatted_read_group` | new in saas~18.4 (web module) | |
 | `check_access_rights` | deprecated in 19.0, removed from saas~19.1 | `has_access` (18.0+) |
 
 The method entries are data too (`METHOD_DELTAS`, with `resolve_method` and
 `method_available` in `compat/resolve.py`). `odoo_read_group` calls
-`formatted_read_group` from saas~18.4 on (a clamped 20+ included) and keeps the
+`formatted_read_group` from saas~18.4 on (including Odoo 20.0) and keeps the
 classic arguments and output: a date(time) groupby without granularity means
 `:month`; `field` takes the field's default aggregator (`fields_get`
 attribute `aggregator`), and a field without one is listed in an additive
@@ -166,7 +173,7 @@ may not have been applied". HTTP 429 never switches transport: reads wait for
 
 ## Odoo Online tools
 
-The six Online tools work on any Odoo 10-19 and degrade per version. Checked in
+The six Online tools work on any Odoo 10-20 and degrade per version. Checked in
 the Odoo source of every series they use, and live on 18.0 and 19.0 Community
 with an administrator and a regular internal user.
 
@@ -199,4 +206,4 @@ Boundaries that have not been confirmed against Odoo's source or a live
 instance are marked "best-effort". Because the map is plain data covered by
 table-driven tests, correcting a boundary is a one-line edit plus a test row.
 The sandbox matrix workflow also checks the `res.partner` entries against a
-live Odoo Community 10.0-19.0 every week.
+live Odoo Community 10.0-20.0 every week.

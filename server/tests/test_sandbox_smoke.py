@@ -2,7 +2,7 @@
 # Copyright (c) 2026 Transgenia (Centrum Transgenia SAS)
 """The permission-policy checks of ``scripts/sandbox_smoke.py`` (design 9.7), without Odoo.
 
-The sandbox matrix runs them against Odoo 10 to 19. Here they run against the
+The sandbox matrix runs them against Odoo 10 to 20. Here they run against the
 real MCP server and its guarded session over a scripted Odoo session
 (``policy_fakes``), so the rules the smoke test expects are the rules the
 policy applies, and a policy that let a call through would be reported.

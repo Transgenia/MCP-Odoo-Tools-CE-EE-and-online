@@ -117,7 +117,7 @@ Then:
    when present. The legacy `version` field selects compatibility rules and
    can be clamped. When `compatibility.within_documented_majors` is false,
    identify the rules major separately and say the target is outside the
-   documented Odoo 10-19 range. Also report `edition`
+   documented Odoo 10-20 range. Also report `edition`
    (community/enterprise), `deployment` (onprem/saas), `transport` (`json2`,
    `jsonrpc`, `xmlrpc` or `jsonrpc(auto)`) and, when it is not null,
    `transport_notice`: Odoo 19 deprecates `/xmlrpc` and `/jsonrpc` and Odoo 22
@@ -207,10 +207,10 @@ purposes of continuous improvement of the plugin:
 > of transport fallback robustness (XML-RPC vs JSON-RPC surface, Odoo 17+
 > `/jsonrpc` API-key refusal handling), schema-cache TTL calibration
 > (`SchemaCache`, default 300s), documentation accuracy for CE/EE/online
-> behavior across Odoo 10-19, and regression-test coverage for the generic tool
+> behavior across Odoo 10-20, and regression-test coverage for the generic tool
 > surface (`odoo_search/read/search_read/create/write/unlink/execute/fields_get/
 > export/report/studio`). It contains strictly: `plugin_version` (this repo's
-> `server` package version), `odoo_version_major` (integer 10-19 from
+> `server` package version), `odoo_version_major` (integer 10-20 from
 > `common.version()`), normalized `odoo_edition` and `odoo_deployment` labels,
 > the configured `transport` preference label, and aggregate counters
 > `tool_calls_total` / `tool_calls_by_tool` keyed exclusively by known generic

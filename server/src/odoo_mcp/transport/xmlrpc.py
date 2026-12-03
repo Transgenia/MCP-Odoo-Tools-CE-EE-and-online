@@ -2,7 +2,7 @@
 # Copyright (c) 2026 Transgenia (Centrum Transgenia SAS)
 """XML-RPC transport (``/xmlrpc/2/common`` and ``/xmlrpc/2/object``).
 
-XML-RPC is the most broadly compatible interface across Odoo 10-19 and works
+XML-RPC is the most broadly compatible interface across Odoo 10-20 and works
 with both passwords and API keys on every supported version.
 """
 

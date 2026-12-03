@@ -3,7 +3,7 @@
 """Resolve model/field names and capabilities for a given Odoo environment.
 
 Every tool routes its model/field names through here BEFORE hitting the ORM so
-one tool call works unchanged across Odoo 10-19 / CE / EE.
+one tool call works unchanged across Odoo 10-20 / CE / EE.
 """
 
 from __future__ import annotations
@@ -95,7 +95,8 @@ def method_available(method: str, facts: EnvFacts) -> bool:
         return True
     if delta.since is not None and facts.series < delta.since:
         return False
-    return not (delta.removed_in is not None and facts.series >= delta.removed_in)
+    return not (delta.removed_in is not None and facts.series >= delta.removed_in
+                and (delta.restored_in is None or facts.series < delta.restored_in))
 
 
 def resolve_method(method: str, facts: EnvFacts) -> str:

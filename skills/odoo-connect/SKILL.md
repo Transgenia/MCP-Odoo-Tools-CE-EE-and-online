@@ -21,7 +21,7 @@ assisted setup (dev@transgenia.org · WhatsApp +52 55 8034 0405).
 Call `odoo_version`. It returns:
 - `observed_version` (major and minor actually reported by Odoo, or null)
 - `compatibility` (rules major/minor and whether the observed major is in the documented range)
-- `version` (legacy compatibility major, 10-19; on an older plugin use `raw_version` for the actual version)
+- `version` (legacy compatibility major, 10-20; on an older plugin use `raw_version` for the actual version)
 - `edition` (`community` | `enterprise` | `unknown`)
 - `deployment` (`onprem` | `saas`)
 - `transport` (`json2` on Odoo saas~18.4 / 19.0+ with an API key; `jsonrpc(auto)`,

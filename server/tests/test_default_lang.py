@@ -28,7 +28,7 @@ from odoo_mcp.tools.crud import odoo_read
 from odoo_mcp.tools.i18n import odoo_translate_get, odoo_translate_set
 
 KEY = "k" * 40
-ODOO_VERSIONS = list(range(10, 20))
+ODOO_VERSIONS = list(range(10, 21))
 
 
 class _Transport:

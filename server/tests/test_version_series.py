@@ -37,7 +37,7 @@ ROOT = Path(__file__).resolve().parents[2]
         ({"server_version": "16.0+e"}, (16, 0)),
         ({"server_version": "18.0-20260908"}, (18, 0)),
         ({"server_version_info": [16]}, (16, 0)),
-        ({}, (19, 0)),
+        ({}, (20, 0)),
     ],
 )
 def test_parse_version(payload: dict[str, Any], expected: tuple[int, int]) -> None:
@@ -58,15 +58,16 @@ def test_probe_keeps_the_saas_line() -> None:
     "payload,observed,rules,in_range",
     [
         ({"server_version": f"{major}.0"}, (major, 0), (major, 0), True)
-        for major in range(10, 20)
+        for major in range(10, 21)
     ] + [
-        ({"server_version": "20.0+e"}, (20, 0), (19, 99), False),
-        ({"server_version_info": [20, 0, 0, "final", 0, ""]}, (20, 0), (19, 99), False),
-        ({"server_version": "saas~20.2+e"}, (20, 2), (19, 99), False),
+        ({"server_version": "20.0+e"}, (20, 0), (20, 0), True),
+        ({"server_version_info": [20, 0, 0, "final", 0, ""]}, (20, 0), (20, 0), True),
+        ({"server_version": "saas~20.2+e"}, (20, 2), (20, 2), True),
         ({"server_version": "saas~18.4+e"}, (18, 4), (18, 4), True),
         ({"server_version": "9.0"}, (9, 0), (10, 0), False),
-        ({}, None, (19, 0), None),
-        ({"server_version": "unknown"}, None, (19, 0), None),
+        ({"server_version": "21.0"}, (21, 0), (20, 99), False),
+        ({}, None, (20, 0), None),
+        ({"server_version": "unknown"}, None, (20, 0), None),
     ],
 )
 def test_version_distinguishes_observed_release_from_applied_rules(
@@ -91,8 +92,8 @@ def test_saas_lines_sort_between_stable_series() -> None:
 
 
 def test_clamp_from_a_newer_major_keeps_later_removals() -> None:
-    newer = EnvFacts(20, "community", "onprem", "20.0").clamp()
-    assert newer.version == 19 and newer.minor > 4
+    newer = EnvFacts(21, "community", "onprem", "21.0").clamp()
+    assert newer.series == (20, 99)
     assert resolve_field("res.partner", "company_type", newer) is None
     older = EnvFacts(9, "community", "onprem", "9.0", 3).clamp()
     assert older.series == (10, 0)

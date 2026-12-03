@@ -18,7 +18,7 @@ Deployment = str  # "onprem" | "saas" | "unknown"
 
 
 # Minor given to a version clamped down from a newer major: it is past every
-# saas~19.x line, so removals made on those lines apply to it too.
+# known SaaS line, so removals made on those lines apply to it too.
 NEWER_THAN_KNOWN_MINOR = 99
 
 

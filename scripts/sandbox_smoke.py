@@ -833,7 +833,24 @@ def main(argv: list[str]) -> int:
         version = tool(proc, 2, "odoo_version", {})
         signed_in = check_credential(version, kind)
         partners = tool(proc, 3, "odoo_search_read",
-                        {"model": "res.partner", "fields": ["name"], "limit": 1})
+                        {"model": "res.partner", "fields": ["id"], "limit": 1})
+        if args.expect == 20:
+            if version.get("observed_version") != {"major": 20, "minor": 0} or version.get(
+                    "compatibility") != {"rules_major": 20, "rules_minor": 0, "within_documented_majors": True}:
+                raise SystemExit("Odoo 20 must select its own stable compatibility rules")
+            records = partners.get("records") or []
+            if not records:
+                raise SystemExit("Odoo 20 sandbox returned no seeded partner")
+            partner = records[0]["id"]
+            domain = [["id", "=", partner]]
+            payload = {"model": "res.partner", "ids": [partner], "fields": ["id", "is_company"]}
+            read = tool(proc, 2000, "odoo_read", payload)["records"]
+            count = tool(proc, 2001, "odoo_search_count", {"model": "res.partner", "domain": domain})
+            groups = tool(proc, 2002, "odoo_read_group", {"model": "res.partner", "domain": domain,
+                          "fields": ["is_company"], "groupby": ["is_company"], "lazy": False})["groups"]
+            if (len(read) != 1 or read[0]["id"] != partner or count["count"] != 1 or len(groups) != 1
+                    or groups[0].get("__count") != 1 or groups[0]["is_company"] != read[0]["is_company"]):
+                raise SystemExit("Odoo 20 sandbox read, count and grouping disagree")
         deltas = check_deltas(proc, 3, version)
         major = version.get("version") if isinstance(version.get("version"), int) \
             else args.expect

@@ -15,7 +15,7 @@ Guardrails:
     dunder access). This matters most on Odoo online/SaaS, where arbitrary
     python is refused server-side.
 The tools introspect the target model's schema (cached) so they adapt across
-Odoo 10-19 instead of assuming one version's field layout.
+Odoo 10-20 instead of assuming one version's field layout.
 """
 
 from __future__ import annotations

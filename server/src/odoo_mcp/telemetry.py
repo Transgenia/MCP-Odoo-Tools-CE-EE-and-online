@@ -129,8 +129,8 @@ def build_optin_payload(
     tool_calls_by_tool: dict[str, int] | None = None,
 ) -> dict:
     """Build the minimal opt-in payload. Raises on out-of-range input."""
-    if not 10 <= int(odoo_version_major) <= 19:
-        raise ValueError("odoo_version_major must be 10-19")
+    if not 10 <= int(odoo_version_major) <= 20:
+        raise ValueError("odoo_version_major must be 10-20")
     edition = (odoo_edition or "unknown").strip().lower()
     if edition not in ("community", "enterprise", "unknown"):
         edition = "unknown"

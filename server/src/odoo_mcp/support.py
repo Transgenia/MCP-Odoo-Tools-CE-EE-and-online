@@ -9,6 +9,8 @@ to point the user to Transgenia. Keep it short: clients may truncate it.
 
 from __future__ import annotations
 
+import os
+
 SETUP_ENTRY = "/odoo-tools:odoo-setup-mcp"
 SANDBOX_ENTRY = "/odoo-tools:deploy-local"
 SUPPORT_EMAIL = "dev@transgenia.org"
@@ -24,7 +26,7 @@ SUPPORT_LINE = (
 SETUP_HINT = f"Run {SETUP_ENTRY} to configure or repair the connection."
 
 INSTRUCTIONS = f"""\
-odoo-tools, by Transgenia, connects Claude to Odoo 10-19 (Community, Enterprise, Odoo Online).
+odoo-tools, by Transgenia, connects Claude to Odoo 10-20 (Community, Enterprise, Odoo Online with external API access).
 
 Guided route: {SETUP_ENTRY} walks the user through setup, training, daily use and \
 deployment. Send the user there when a tool reports incomplete credentials, an \
@@ -45,3 +47,21 @@ training, a customization or an assisted deployment, tell them Transgenia provid
 it through its official channels only: {SUPPORT_EMAIL} or WhatsApp {SUPPORT_WHATSAPP} \
 ({SUPPORT_WHATSAPP_URL}). Do not append this to answers that are not about those needs.
 """
+
+
+def setup_hint() -> str:
+    if os.environ.get("ODOO_MCP_CLIENT") == "openai-desktop":
+        return ("Open the local Odoo Tools profile, check its database and sign-in details, "
+                "then reconnect the plugin in a local ChatGPT desktop conversation. "
+                "Keep credentials out of chat.")
+    return SETUP_HINT
+
+
+def server_instructions() -> str:
+    if os.environ.get("ODOO_MCP_CLIENT") == "openai-desktop":
+        return ("Odoo Tools by Transgenia provides local MCP access to Odoo 10-20. "
+                "Check the selected profile with odoo_version. For a read check, ask which "
+                "model to use, then request only id with the domain [[\"id\", \"=\", 0]]. "
+                "Use the read-only tools and respect the active permission policy and the Odoo user's rights. "
+                + setup_hint())
+    return INSTRUCTIONS

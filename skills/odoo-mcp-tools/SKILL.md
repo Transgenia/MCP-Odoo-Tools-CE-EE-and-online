@@ -1,6 +1,6 @@
 ---
 name: odoo-mcp-tools
-description: "Entry point for the MCP-Odoo-Tools plugin: it connects Claude Code to any Odoo instance (Community, Enterprise, or online, versions 10 through 19) for querying data, exporting records, cross-version compatibility, and low-code customization without Odoo Studio. The Odoo tools run in Claude Code; in Cowork and Claude chat they are not available. Start here to pick the specific skill for your task. Install from Transgenia's marketplace: inside Claude Code, `/plugin install odoo-tools --marketplace Transgenia/MCP-Odoo-Tools-CE-EE-and-online`; in a terminal (PowerShell, Terminal), `claude plugin install odoo-tools --marketplace Transgenia/MCP-Odoo-Tools-CE-EE-and-online --scope user`. A /plugin command never goes in a terminal."
+description: "Entry point for the MCP-Odoo-Tools plugin: it connects Claude Code to any Odoo instance (Community, Enterprise, or online, versions 10 through 20) for querying data, exporting records, cross-version compatibility, and low-code customization without Odoo Studio. The Odoo tools run in Claude Code; in Cowork and Claude chat they are not available. Start here to pick the specific skill for your task. Install from Transgenia's marketplace: inside Claude Code, `/plugin install odoo-tools --marketplace Transgenia/MCP-Odoo-Tools-CE-EE-and-online`; in a terminal (PowerShell, Terminal), `claude plugin install odoo-tools --marketplace Transgenia/MCP-Odoo-Tools-CE-EE-and-online --scope user`. A /plugin command never goes in a terminal."
 license: MIT
 metadata:
   author: Transgenia
@@ -9,7 +9,7 @@ metadata:
 
 # Odoo MCP Tools — start here
 
-This is the index for the `odoo-tools` plugin (repo: `Transgenia/MCP-Odoo-Tools-CE-EE-and-online`). It bundles an MCP server, a CLI fallback, and five task-specific skills that cover Odoo 10-19, Community and Enterprise, self-hosted and online.
+This is the index for the `odoo-tools` plugin (repo: `Transgenia/MCP-Odoo-Tools-CE-EE-and-online`). It bundles an MCP server, a CLI fallback, and five task-specific skills that cover Odoo 10-20, Community and Enterprise, self-hosted and online.
 
 ## When to activate
 
@@ -43,7 +43,7 @@ Then run `/odoo-tools:odoo-setup-mcp` (or `odoo-setup-cli` if you can't run the 
 | You need to... | Use |
 | --- | --- |
 | Connect to a new Odoo instance and detect its version/edition/deployment before doing anything else | `odoo-connect` |
-| Understand how model/field names are resolved across Odoo 10-19 (e.g. `account.invoice` → `account.move`) | `odoo-crossversion` |
+| Understand how model/field names are resolved across Odoo 10-20 (e.g. `account.invoice` → `account.move`) | `odoo-crossversion` |
 | Configure the MCP server (primary surface, full tool set) | `odoo-setup-mcp` |
 | Configure the TypeScript CLI fallback (no `python3` 3.9+ available, or scripted batch access) | `odoo-setup-cli` |
 | Add a custom field, an inherited view, or an automated action the way Odoo Studio would — without installing Studio or writing a module | `odoo-studio-style` |
@@ -52,7 +52,7 @@ Always run `odoo-connect` first against a new instance. The compatibility layer 
 
 ## Odoo Online databases
 
-Odoo Online installs data modules only (no custom Python), takes API calls on Custom plans only, expires API keys (Odoo 18+) and moves to a new saas~X.Y line every few months. Six MCP tools cover it, and work on any Odoo 10-19:
+Odoo Online installs data modules only (no custom Python), takes API calls on Custom plans only, expires API keys (Odoo 18+) and moves to a new saas~X.Y line every few months. Six MCP tools cover it, and work on any Odoo 10-20:
 
 | You need to... | Tool |
 | --- | --- |

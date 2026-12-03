@@ -11,11 +11,11 @@ creates a database and prints how to connect the plugin to it.
 The sandbox is Odoo Community (CE) only: Transgenia cannot provide Odoo
 Enterprise (licensed by Odoo S.A.) or Odoo Online (Odoo S.A.'s SaaS) instances.
 
-Odoo 10.0 to 19.0 are available. Each series gets a PostgreSQL version it
+Odoo 10.0 to 20.0 are available. Each series gets a PostgreSQL version it
 supports, and series up to 15.0 (published for amd64 only) run as linux/amd64,
 emulated on ARM hosts (Docker Desktop emulates amd64; Docker Engine on ARM Linux
 needs binfmt/QEMU registered first). Odoo S.A. maintains the three latest major
-series; older ones (10.0-16.0 as of 19.0) no longer receive fixes: use them to
+series; older ones (10.0-17.0 as of 20.0) no longer receive fixes: use them to
 test and migrate, never for real data.
 
 Images come from Transgenia's registry (``ghcr.io/transgenia``, mirrors of the
@@ -56,20 +56,20 @@ DEFAULT_PORT = 8069
 DEFAULT_DB = "sandbox"
 DEFAULT_LANG = "en_US"
 ODOO_VERSIONS = (
-    "10.0", "11.0", "12.0", "13.0", "14.0", "15.0", "16.0", "17.0", "18.0", "19.0",
+    "10.0", "11.0", "12.0", "13.0", "14.0", "15.0", "16.0", "17.0", "18.0", "19.0", "20.0",
 )
 DEFAULT_VERSION = "18.0"
 # A PostgreSQL major each Odoo series works with. Odoo 10.0/11.0 predate
 # PostgreSQL 12 (pg_attrdef.adsrc was dropped there), so they get 10.
 POSTGRES_FOR = {
     "10.0": "10", "11.0": "10", "12.0": "12", "13.0": "12", "14.0": "13", "15.0": "13",
-    "16.0": "16", "17.0": "16", "18.0": "16", "19.0": "16",
+    "16.0": "16", "17.0": "16", "18.0": "16", "19.0": "16", "20.0": "16",
 }
 # Official odoo images up to 15.0 are published for amd64 only.
 AMD64_ONLY = {"10.0", "11.0", "12.0", "13.0", "14.0", "15.0"}
 # Series Odoo S.A. no longer maintains: it supports the three latest majors
-# (17.0, 18.0 and 19.0 since 19.0 was released).
-UNSUPPORTED = {"10.0", "11.0", "12.0", "13.0", "14.0", "15.0", "16.0"}
+# (18.0, 19.0 and 20.0 since 20.0 was released).
+UNSUPPORTED = {"10.0", "11.0", "12.0", "13.0", "14.0", "15.0", "16.0", "17.0"}
 REGISTRIES = {
     "transgenia": ("ghcr.io/transgenia/odoo", "ghcr.io/transgenia/postgres"),
     "dockerhub": ("odoo", "postgres"),
@@ -135,7 +135,7 @@ API_KEY_SINCE = 14
 API_KEY_NAME = "odoo-tools sandbox"  # how the key is listed in the admin's Account Security
 # Start of the one line on which Odoo's shell prints the new key for this script.
 API_KEY_MARK = "odoo-tools-sandbox-api-key:"
-# What a key looks like, loosely (Odoo 14.0-19.0 print 40 hex characters).
+# What a key looks like, loosely (a URL-safe alphanumeric key on supported series).
 API_KEY_SHAPE = re.compile(r"[A-Za-z0-9_-]{16,256}")
 # The .env entries that are secrets: never shown, whatever text they turn up in.
 SECRET_NAMES = ("PG_PASSWORD", "ODOO_ADMIN_PASSWORD", "ODOO_MASTER_PASSWORD", "ODOO_API_KEY")
@@ -287,7 +287,7 @@ NOT_READY = (OSError, xmlrpc.client.ProtocolError, xmlrpc.client.ResponseError,
 def rpc(url: str, service: str, method: str, args: list[Any], timeout: float = 30) -> Any:
     """One Odoo XML-RPC call (``/xmlrpc/2/<service>``). Raises SandboxError on a fault.
 
-    XML-RPC is used because it exists on every series from 10.0 to 19.0;
+    Common and object XML-RPC exist from 10.0 to 20.0; the database service ends in 19.0;
     ``/jsonrpc`` only appeared in 12.0.
     """
     proxy = xmlrpc.client.ServerProxy(
@@ -518,7 +518,41 @@ class Sandbox:
                               check=False, capture=True)
         return "odoo" in result.stdout.split()
 
-    # -- API key (Odoo 14.0+)
+    # -- local database initialization (Odoo 20+)
+
+    def prepare_database_cli(self, env: dict[str, str], timeout: float) -> None:
+        """Create a missing database using Odoo 20's local db init, without --force."""
+        db = env["ODOO_DB"]
+        present = self.compose("exec", "-T", "db", "psql", "-XAt", "-U", "odoo", "-d", "postgres",
+                               "-c", "SELECT datname FROM pg_database", capture=True)
+        if db in present.stdout.splitlines():
+            _say(f"[4/5] Database '{db}' already exists: reusing it")
+            return
+        _say(f"[4/5] Creating database '{db}' with the sandbox's Odoo CLI")
+        # Invoke the image's CLI in-process. Its arguments contain the generated
+        # passwords only in memory. Docker receives the input via stdin.
+        script = """import json, os, sys
+from odoo.cli.db import Db
+options = json.load(sys.stdin)
+args = ['-c', '/etc/odoo/odoo.conf', '--db_host', os.environ['HOST'],
+        '--db_user', os.environ['USER'], '--db_password', os.environ['PASSWORD'],
+        'init', options['database'], '--language', options['language'],
+        '--username', options['login'], '--password', options['password']]
+if options['demo']:
+    args.append('--with-demo')
+Db().run(args)
+"""
+        options = {"database": db, "language": env["ODOO_LANG"], "demo": env["ODOO_DEMO"] == "1",
+                   "login": env["ODOO_ADMIN_LOGIN"], "password": env["ODOO_ADMIN_PASSWORD"]}
+        try:
+            result = subprocess.run(self.command("exec", "-T", "odoo", "python3", "-c", script),
+                                    input=json.dumps(options), text=True, capture_output=True,
+                                    timeout=timeout, check=False)
+        except subprocess.TimeoutExpired:
+            raise SandboxError("The sandbox database initialization timed out; rerun sandbox up.") from None
+        if result.returncode:
+            raise SandboxError(f"The sandbox's Odoo db init exited with code {result.returncode}. "
+                               "Check the sandbox containers before retrying.")
 
     def secret_values(self) -> list[str]:
         """The sandbox's secrets as written in .env, to take out of any text that is shown."""
@@ -623,7 +657,11 @@ def cmd_up(args: argparse.Namespace) -> int:
     _say(f"[3/5] Waiting for Odoo on {url}")
     info = wait_for_odoo(url, args.timeout)
     db = env["ODOO_DB"]
-    if db in (rpc(url, "db", "list", []) or []):
+    if int(version.split(".", 1)[0]) >= 20:
+        # Odoo 20 removed database management from RPC. Use the local CLI in this
+        # sandbox's own Compose project and keep the admin password off argv.
+        box.prepare_database_cli(env, args.timeout * 4)
+    elif db in (rpc(url, "db", "list", []) or []):
         _say(f"[4/5] Database '{db}' already exists: reusing it")
     else:
         _say(f"[4/5] Creating database '{db}' (demo data: "
