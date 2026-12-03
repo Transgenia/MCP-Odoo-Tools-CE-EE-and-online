@@ -3,6 +3,7 @@
 import importlib.util
 import json
 import os
+import secrets
 import subprocess
 import sys
 from pathlib import Path
@@ -49,7 +50,7 @@ def test_archive_matches_the_local_marketplace_and_is_reproducible(tmp_path):
 def test_explicit_profile_does_not_mix_with_other_hosts():
     settings = {"URL": "https://example.invalid", "DB": "demo", "LOGIN": "demo", "API_KEY": "synthetic"}
     env = {desktop.PREFIX + key: val for key, val in settings.items()}
-    env.update(ODOO_URL="https://unrelated.invalid", ODOO_PASSWORD="unrelated",
+    env.update(ODOO_URL="https://unrelated.invalid", ODOO_PASSWORD=secrets.token_urlsafe(12),
                ODOO_POLICY="full", ODOO_POLICY_FILE="other-policy", PATH="synthetic-path")
     profile = desktop.load_profile(env)
     child = desktop.child_env(profile, env)

@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
 """Build a local marketplace and a reproducible OpenAI desktop-only candidate, without credentials."""
 from __future__ import annotations
