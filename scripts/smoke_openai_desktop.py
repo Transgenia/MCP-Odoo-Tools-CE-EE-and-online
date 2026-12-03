@@ -15,6 +15,12 @@ from build_openai_desktop import NAME, ROOT, build
 from sandbox_smoke import credential, initialize, read_env, stop_server, tool
 
 
+def runtime_environment(environ):
+    # Windows enumerates SystemRoot as SYSTEMROOT; Python's TLS stack needs it.
+    keep = {"PATH", "SYSTEMROOT", "WINDIR", "TMP", "TEMP", "TMPDIR"}
+    return {key: value for key, value in environ.items() if key.upper() in keep}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dir", required=True, type=Path)
@@ -22,7 +28,7 @@ def main():
     args = parser.parse_args()
     settings = read_env(args.dir / ".env")
     kind, key, password = credential(settings, args.expect)
-    env = {k:v for k,v in os.environ.items() if k in ("PATH","SystemRoot","WINDIR","TMP","TEMP","TMPDIR")}
+    env = runtime_environment(os.environ)
     env.update(ODOO_TOOLS_DESKTOP_URL=f"http://127.0.0.1:{int(settings['ODOO_PORT'])}",
                ODOO_TOOLS_DESKTOP_DB=settings["ODOO_DB"], ODOO_TOOLS_DESKTOP_LOGIN=settings["ODOO_ADMIN_LOGIN"])
     env["ODOO_TOOLS_DESKTOP_API_KEY" if key else "ODOO_TOOLS_DESKTOP_PASSWORD"] = key or password

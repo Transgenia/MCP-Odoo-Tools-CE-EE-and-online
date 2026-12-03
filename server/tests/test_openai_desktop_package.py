@@ -84,6 +84,14 @@ def test_legacy_account_and_linux_runtime_name():
     assert json.loads(files["mcp.json"])["mcpServers"][package.NAME]["command"] == "python3"
 
 
+def test_ci_runner_preserves_windows_tls_environment(monkeypatch):
+    monkeypatch.syspath_prepend(str(ROOT / "scripts"))
+    smoke = module(ROOT / "scripts/smoke_openai_desktop.py")
+    for spelling in ("SYSTEMROOT", "SystemRoot"):
+        clean = smoke.runtime_environment({spelling: "system", "PaTh": "bin", "unrelated": "drop"})
+        assert clean == {spelling: "system", "PaTh": "bin"}
+
+
 def test_unconfigured_discovery_never_inherits_another_products_profile(tmp_path, monkeypatch):
     monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
     foreign = {"ODOO_API_KEY": "synthetic", "ODOO_URL": "https://other.invalid"}
