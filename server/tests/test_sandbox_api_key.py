@@ -497,3 +497,18 @@ def test_odoo20_cli_creates_only_absent_database_and_keeps_password_off_argv(
     box.prepare_database_cli(env, 40)
     box.prepare_database_cli(env, 40)
     assert existing == ["testbox"]
+
+
+def test_odoo20_sandbox_requests_an_explicit_rpc_key(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    box = dl.Sandbox(tmp_path)
+    env = box.prepare("20.0", None, None, None, None, "dockerhub")
+    def shell(db: str, script: str, timeout: float) -> subprocess.CompletedProcess[str]:
+        out, log, _made = run_in_shell(script, Keys18)
+        assert ("generate", {"scope": "rpc", "name": dl.API_KEY_NAME, "expiration_date": None}) in log
+        return subprocess.CompletedProcess([], 0, out, "")
+    monkeypatch.setattr(box, "odoo_shell", shell)
+    monkeypatch.setattr(dl, "key_uid", lambda *args: 2)
+    assert box.ensure_api_key(env, "http://localhost", 2, 30) is None
+    assert dl.read_env(box.env_file)["ODOO_API_KEY"]

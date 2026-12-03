@@ -144,15 +144,16 @@ _HEX_RUN = re.compile(r"[0-9A-Fa-f]{32,}")  # key-shaped, in a line that is show
 # Run by `odoo shell`, which executes a script read from stdin as the superuser and rolls
 # the transaction back when it ends. It calls Odoo's own API only, as the admin user.
 # _generate takes (scope, name) on 14.0-17.0 and adds expiration_date from 18.0, so the
-# parameters are read from its signature here. scope None makes a key valid for every RPC,
-# as the "New API Key" button does; no expiration date is what Odoo 18.0+ allow
+# parameters are read from its signature here. Use the historical scope on 14-19
+# and explicit 'rpc' on 20, where credential lookup requires an exact scope match.
+# No expiration date is what Odoo 18.0+ allow
 # administrators (other users must set one, within a maximum duration).
 _API_KEY_BODY = """\
 import inspect
 
 admin = env.ref("base.user_admin")
 apikeys = env["res.users.apikeys"].with_user(admin)
-values = {"scope": None, "name": NAME, "expiration_date": None}
+values = {"scope": SCOPE, "name": NAME, "expiration_date": None}
 params = inspect.signature(apikeys._generate).parameters
 unknown = [p.name for p in params.values() if p.name not in values
            and p.default is p.empty and p.kind not in (p.VAR_POSITIONAL, p.VAR_KEYWORD)]
@@ -333,10 +334,10 @@ def has_api_keys(version: str) -> bool:
     return int(version.split(".")[0]) >= API_KEY_SINCE
 
 
-def api_key_script(name: str = API_KEY_NAME) -> str:
+def api_key_script(name: str = API_KEY_NAME, *, scope: str | None = None) -> str:
     """The Python that ``odoo shell`` runs to create an API key for the admin user and print
     it after API_KEY_MARK (see _API_KEY_BODY)."""
-    return f"NAME = {name!r}\nMARK = {API_KEY_MARK!r}\n" + _API_KEY_BODY
+    return f"NAME = {name!r}\nMARK = {API_KEY_MARK!r}\nSCOPE = {scope!r}\n" + _API_KEY_BODY
 
 
 def parse_api_key(output: str | None) -> str | None:
@@ -581,11 +582,11 @@ Db().run(args)
             pass  # raised below, so that no exception keeps the captured output
         raise SandboxError(f"Odoo's shell did not finish within {int(timeout)}s")
 
-    def create_api_key(self, db: str, timeout: float) -> str:
+    def create_api_key(self, db: str, timeout: float, *, scope: str | None = None) -> str:
         """A new API key for the admin user, created by Odoo itself (``api_key_script``).
 
         Raises SandboxError when Odoo prints none; its message holds no secret."""
-        result = self.odoo_shell(db, api_key_script(), timeout)
+        result = self.odoo_shell(db, api_key_script(scope=scope), timeout)
         key = parse_api_key(result.stdout)
         if key:
             return key
@@ -615,7 +616,8 @@ Db().run(args)
         else:
             _say("[5/5] API key: Odoo creates one for the admin user")
         try:
-            key = self.create_api_key(db, timeout)
+            scope = "rpc" if int(env["ODOO_VERSION"].split(".", 1)[0]) >= 20 else None
+            key = self.create_api_key(db, timeout, scope=scope)
         except SandboxError as exc:
             return str(exc)
         if key_uid(url, db, login, key) != uid:
