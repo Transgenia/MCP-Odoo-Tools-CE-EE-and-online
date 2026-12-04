@@ -17,6 +17,7 @@ import os
 import re
 import shutil
 import subprocess
+import textwrap
 from pathlib import Path
 from typing import Any
 
@@ -268,19 +269,30 @@ def test_empty_cowork_panel_with_a_working_cli(path: str, start: str, end: str) 
         assert instruction in route, instruction
 
 
-def test_cli_setup_preserves_existing_settings_when_repeated(tmp_path: Path) -> None:
+@pytest.mark.parametrize(("path", "section", "target"), [
+    ("skills/odoo-setup-cli/SKILL.md", "## Step 4", ".claude/tools/odoo-cli/.env"),
+    ("commands/deploy-local.md", "2. Create a credentials file", ".odoo-tools/mcp/odoo.env"),
+])
+def test_first_setup_leaves_both_credentials_empty_and_preserves_existing_settings(
+    tmp_path: Path, path: str, section: str, target: str,
+) -> None:
     sh = shutil.which("sh")
     if not sh:
         pytest.skip("a POSIX shell is required to execute the documented snippet")
-    setup = (ROOT / "skills/odoo-setup-cli/SKILL.md").read_text(encoding="utf-8")
-    script = setup.split("## Step 4", 1)[1].split("```bash\n", 1)[1].split("```", 1)[0]
-    cli_dir = tmp_path / ".claude/tools/odoo-cli"
-    cli_dir.mkdir(parents=True)
+    setup = (ROOT / path).read_text(encoding="utf-8")
+    script = textwrap.dedent(setup.split(section, 1)[1].split("```bash\n", 1)[1].split("```", 1)[0])
+    settings = tmp_path / target
+    settings.parent.mkdir(parents=True)
     env = {**os.environ, "HOME": tmp_path.as_posix()}
     subprocess.run([sh, "-c", script], env=env, check=True)
-    settings = cli_dir / ".env"
-    assert "ODOO_URL=<url>" in settings.read_text(encoding="utf-8")
-    configured = b"SAMPLE_SETTING=keep\r\n"
+    # The CLI and MCP both prefer a nonempty API key. On 10-13 an active
+    # placeholder would shadow the only valid credential, the account password.
+    lines = settings.read_text(encoding="utf-8").splitlines()
+    assert any(line.startswith("ODOO_URL=") for line in lines)
+    assignments = [line for line in lines
+                   if line.startswith(("ODOO_API_KEY=", "ODOO_PASSWORD="))]
+    assert sorted(assignments) == ["ODOO_API_KEY=", "ODOO_PASSWORD="]
+    configured = b"ODOO_API_KEY=\r\nODOO_PASSWORD=example_only\r\n"
     settings.write_bytes(configured)
     subprocess.run([sh, "-c", script], env=env, check=True)
     assert settings.read_bytes() == configured
@@ -325,3 +337,9 @@ def test_standard_connection_probes_only_the_selected_model_with_no_business_row
         assert '"model": "<selected_model>", "domain": [["id", "=", 0]], "fields": ["id"], "limit": 1' in text
         assert '"model": "res.partner", "fields": ["name"]' not in text
         assert "observed_version" in text
+
+    cli_setup = (ROOT / "skills/odoo-setup-cli/SKILL.md").read_text(encoding="utf-8")
+    probe = cli_setup.split("node dist/cli.js search '", 1)[1].split("'", 1)[0]
+    args = json.loads(probe)
+    assert args["model"] == "<selected_model>" and args["fields"] == "id"
+    assert json.loads(args["domain"]) == [["id", "=", 0]] and args["limit"] == 1

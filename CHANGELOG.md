@@ -20,6 +20,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/) and
 - Cowork setup and doctor explain how to keep a working CLI connection when the
   connector panel is empty and where to save MCP options in local Claude Code.
   Repeating the CLI setup preserves its existing settings ([#48](https://github.com/Transgenia/MCP-Odoo-Tools-CE-EE-and-online/issues/48)).
+- The CLI and container setup templates leave both credential fields empty so that
+  an example API key cannot override an Odoo 10-13 password. Repeating container
+  setup preserves an existing credentials file. The CLI verifies access with an ID-only
+  read on the selected model, including on older installations without contact rank fields.
 
 ## [1.6.6] - 2026-11-25
 

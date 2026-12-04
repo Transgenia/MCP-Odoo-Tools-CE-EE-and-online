@@ -53,27 +53,36 @@ if [ ! -e "$settings" ] && [ ! -L "$settings" ]; then
 ODOO_URL=<url>
 ODOO_DB=<db>
 ODOO_USER=<login-email>
-ODOO_API_KEY=<api-key>        # Odoo >= 14 (recommended); ignored on older lines
-# ODOO_PASSWORD=<password>    # Odoo < 14 instead (incl. Odoo 10-12): use the
-                              # account password — those versions have no API keys
+# Odoo 14-20: enter your API key on the next line.
+ODOO_API_KEY=
+# Odoo 10-13: enter your account password on the next line.
+ODOO_PASSWORD=
 ENVEOF
 )
 fi
 ```
 
 Then tell the user to open `~/.claude/tools/odoo-cli/.env` in their own editor
-and replace `<api-key>` (or uncomment the password line) themselves. Only one
-credential is required: `ODOO_API_KEY` wins when both are set. The file stays
+and fill in the credential for their version. Leave the other field empty.
+In an older template, clear the unused `<api-key>` example and uncomment the
+password line when setting up Odoo 10-13. A nonempty `ODOO_API_KEY` takes precedence. The file stays
 on their machine; delete it when they stop using the CLI.
 
 ## Step 5 — Build and verify
 
 ```bash
 cd "$HOME/.claude/tools/odoo-cli" && npm install && npm run build
-node dist/cli.js contacts '{"limit":1}'
 ```
 
-A returned contact confirms the connection.
+Ask which model the user wants to check. Replace `<selected_model>` with its
+technical name and read only the ID field using a filter that matches no records:
+
+```bash
+node dist/cli.js search '{"model":"<selected_model>","domain":"[[\"id\",\"=\",0]]","fields":"id","limit":1}'
+```
+
+The message `No se encontraron registros` confirms a successful read. A JSON
+response with an `error` field means the check failed.
 
 ## Usage
 

@@ -106,18 +106,23 @@ Ask (single choice):
    secret yourself:
 
    ```bash
-   mkdir -p "$HOME/.odoo-tools/mcp" && ( umask 077; cat > "$HOME/.odoo-tools/mcp/odoo.env" << 'ENVEOF'
+   settings="$HOME/.odoo-tools/mcp/odoo.env"
+   if mkdir -p "$HOME/.odoo-tools/mcp" && [ ! -e "$settings" ] && [ ! -L "$settings" ]; then
+     ( umask 077; set -C; cat > "$settings" << 'ENVEOF'
    ODOO_URL=<https://your-odoo>
    ODOO_DB=<database>
    ODOO_LOGIN=<login-email>
-   ODOO_API_KEY=<api-key>
-   # ODOO_PASSWORD=<password>   # Odoo < 14 instead of the API key
+   # Odoo 14-20: enter your API key on the next line.
+   ODOO_API_KEY=
+   # Odoo 10-13: enter your account password on the next line.
+   ODOO_PASSWORD=
    # ODOO_READONLY=1            # recommended for first steps
    # ODOO_POLICY=standard       # permission profile: readonly, standard, builder or full
    # ODOO_POLICY_FILE=/policy/policy.json   # optional, mounted read-only (below)
    # ODOO_AUDIT_DIR=/audit      # without it the audit lines go to docker logs
    ENVEOF
    )
+   fi
    ```
 
    The permission profile defaults to `standard` (no deletes, no Studio-style
@@ -127,7 +132,9 @@ Ask (single choice):
    command of step 3 (see `docs/policy.md`).
 
    On Windows use `%USERPROFILE%\.odoo-tools\mcp\odoo.env` and create it from
-   the user's editor. Ask the user to fill it in their own editor.
+   the user's editor. Ask them to enter one credential and leave the other field
+   empty. In an older template, clear the unused `<api-key>` example and uncomment
+   the password line when setting up Odoo 10-13. Preserve existing connection settings.
 
    Then mark this plugin's data folder as container mode. The marker tells the
    plugin's session-start check that the container server is the one in use, so
