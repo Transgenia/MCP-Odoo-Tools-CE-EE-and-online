@@ -19,7 +19,9 @@ assisted setup (dev@transgenia.org · WhatsApp +52 55 8034 0405).
 ## 1. Identify the environment (MCP)
 
 Call `odoo_version`. It returns:
-- `version` (major int, 10-19)
+- `observed_version` (major and minor actually reported by Odoo, or null)
+- `compatibility` (rules major/minor and whether the observed major is in the documented range)
+- `version` (legacy compatibility major, 10-20; on an older plugin use `raw_version` for the actual version)
 - `edition` (`community` | `enterprise` | `unknown`)
 - `deployment` (`onprem` | `saas`)
 - `transport` (`json2` on Odoo saas~18.4 / 19.0+ with an API key; `jsonrpc(auto)`,
@@ -36,10 +38,15 @@ almost never need version-specific branching in your queries.
 
 ## 2. Sanity read
 
-Confirm data access with a bounded read:
-```
-odoo_search_read { "model": "res.partner", "fields": ["name"], "limit": 1 }
-```
+Use the technical model the user wants to read. If none is specified, ask for
+one or finish with version and policy only. When available and permitted,
+`odoo_access_check` with `operations: ["read"]` reports the model-level right.
+Run this probe only on the selected model (replace the placeholder):
+`odoo_search_read { "model": "<selected_model>", "domain": [["id", "=", 0]], "fields": ["id"], "limit": 1 }`.
+An empty reply confirms this query completed. It does not establish which
+business records are visible. Distinguish a plugin policy refusal, an Odoo
+access denial, a connection error and an inconclusive check. Do not try a
+different model, request broader permissions or retrieve contacts as a fallback.
 
 ## 3. Explore before assuming
 

@@ -1,5 +1,5 @@
 ---
-description: Deploy local Odoo infrastructure provided by Transgenia — a Docker sandbox (PostgreSQL + Odoo Community 10-19) to train and test safely, or the odoo-tools MCP server as a container for an existing Odoo. Guided, one question at a time.
+description: Deploy local Odoo infrastructure provided by Transgenia — a Docker sandbox (PostgreSQL + Odoo Community 10-20) to train and test safely, or the odoo-tools MCP server as a container for an existing Odoo. Guided, one question at a time.
 argument-hint: (optional) sandbox | container | status | stop | destroy
 ---
 
@@ -38,8 +38,8 @@ Ask (single choice):
 
 ## Mode A — Local sandbox
 
-> Odoo S.A. maintains only the three latest series (17.0, 18.0, 19.0): **10.0 to
-> 16.0** are available for testing and migrations, without security fixes.
+> Odoo S.A. maintains only the three latest series (18.0, 19.0, 20.0): **10.0 to
+> 17.0** are available for testing and migrations, without security fixes.
 > Images up to 15.0 are amd64-only: Docker Desktop (Apple Silicon, Windows ARM)
 > emulates them, slower; Docker Engine on ARM Linux first needs amd64 emulation
 > (binfmt/QEMU) registered or the container fails with "exec format error". Each
@@ -49,7 +49,7 @@ Ask (single choice):
 >
 > The sandbox is **Odoo Community (CE)** only. Transgenia cannot provide **Odoo Enterprise** or **Odoo Online** (odoo.com) instances: Enterprise is licensed by Odoo S.A. per subscription and Online is Odoo S.A.'s own SaaS. To work with them, connect the user's own Enterprise instance or Online database. On Odoo Online the plan must include external API access; without it the connection fails even with correct credentials.
 
-1. Ask, one at a time: **Odoo version** (19.0 · 18.0 recommended · 17.0 · 16.0 ·
+1. Ask, one at a time: **Odoo version** (20.0 · 19.0 · 18.0 recommended · 17.0 · 16.0 ·
    or an older series 15.0 … 10.0 for testing and migrations),
    **demo data** (yes, recommended for training · no), **language** (e.g.
    `es_MX`, `en_US`) and whether port **8069** is fine (otherwise another, e.g. 8070).
@@ -78,7 +78,7 @@ Ask (single choice):
    options**: URL `http://localhost:<port>`, database (default `sandbox`), login
    `admin`, and the credential of the series (the summary's `plugin_credential`
    says which):
-   - **Odoo 14.0 to 19.0**: **Odoo API key** = `ODOO_API_KEY` from the `.env`,
+   - **Odoo 14.0 to 20.0**: **Odoo API key** = `ODOO_API_KEY` from the `.env`,
      and leave **Odoo password** empty. Odoo created this key for `admin`; it is listed
      as "odoo-tools sandbox" under Preferences > Account Security.
    - **Odoo 10.0 to 13.0**, which have no API keys: **Odoo password** =
@@ -98,7 +98,7 @@ Ask (single choice):
 1. Download the image built and published by Transgenia (ask first):
 
    ```bash
-   docker pull ghcr.io/transgenia/odoo-mcp-tools:1.6.6
+   docker pull ghcr.io/transgenia/odoo-mcp-tools:1.6.7
    ```
 
 2. Create a credentials file with **placeholders only**, readable by the user
@@ -106,18 +106,23 @@ Ask (single choice):
    secret yourself:
 
    ```bash
-   mkdir -p "$HOME/.odoo-tools/mcp" && ( umask 077; cat > "$HOME/.odoo-tools/mcp/odoo.env" << 'ENVEOF'
+   settings="$HOME/.odoo-tools/mcp/odoo.env"
+   if mkdir -p "$HOME/.odoo-tools/mcp" && [ ! -e "$settings" ] && [ ! -L "$settings" ]; then
+     ( umask 077; set -C; cat > "$settings" << 'ENVEOF'
    ODOO_URL=<https://your-odoo>
    ODOO_DB=<database>
    ODOO_LOGIN=<login-email>
-   ODOO_API_KEY=<api-key>
-   # ODOO_PASSWORD=<password>   # Odoo < 14 instead of the API key
+   # Odoo 14-20: enter your API key on the next line.
+   ODOO_API_KEY=
+   # Odoo 10-13: enter your account password on the next line.
+   ODOO_PASSWORD=
    # ODOO_READONLY=1            # recommended for first steps
    # ODOO_POLICY=standard       # permission profile: readonly, standard, builder or full
    # ODOO_POLICY_FILE=/policy/policy.json   # optional, mounted read-only (below)
    # ODOO_AUDIT_DIR=/audit      # without it the audit lines go to docker logs
    ENVEOF
    )
+   fi
    ```
 
    The permission profile defaults to `standard` (no deletes, no Studio-style
@@ -127,7 +132,9 @@ Ask (single choice):
    command of step 3 (see `docs/policy.md`).
 
    On Windows use `%USERPROFILE%\.odoo-tools\mcp\odoo.env` and create it from
-   the user's editor. Ask the user to fill it in their own editor.
+   the user's editor. Ask them to enter one credential and leave the other field
+   empty. In an older template, clear the unused `<api-key>` example and uncomment
+   the password line when setting up Odoo 10-13. Preserve existing connection settings.
 
    Then mark this plugin's data folder as container mode. The marker tells the
    plugin's session-start check that the container server is the one in use, so
@@ -141,7 +148,7 @@ Ask (single choice):
    the absolute path of the file:
 
    ```bash
-   claude mcp add odoo-tools-docker --scope user -- docker run -i --rm --env-file "$HOME/.odoo-tools/mcp/odoo.env" ghcr.io/transgenia/odoo-mcp-tools:1.6.6
+   claude mcp add odoo-tools-docker --scope user -- docker run -i --rm --env-file "$HOME/.odoo-tools/mcp/odoo.env" ghcr.io/transgenia/odoo-mcp-tools:1.6.7
    ```
 
 4. Restart Claude and call `odoo_version` from the `odoo-tools-docker` server.

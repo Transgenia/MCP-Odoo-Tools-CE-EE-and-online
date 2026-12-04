@@ -22,7 +22,7 @@ These Terms of Use (the **“Terms”**) set out the conditions under which Cent
   - (a) the odoo-tools plugin for Claude Code;
   - (b) the `odoo-mcp-tools` MCP server, also published on PyPI;
   - (c) the fallback command-line interface (CLI);
-  - (d) the tools that create a local test environment (sandbox) with Odoo Community Edition, versions 10.0 to 19.0 (the Odoo and PostgreSQL images those tools download are governed by section 4.1);
+  - (d) the tools that create a local test environment (sandbox) with Odoo Community Edition, versions 10.0 to 20.0 (the Odoo and PostgreSQL images those tools download are governed by section 4.1);
   - (e) the container image `ghcr.io/transgenia/odoo-mcp-tools` (the third-party components included in the image, such as the base operating system and the Python interpreter, keep their own licenses); and
   - (f) its documentation, skills, commands, agents and hooks.
 - **“The Services”** means the public repository and its issue tracker, the documentation published by Transgenia.org, the official contact channels listed in section 14, and any free support that Transgenia.org provides in connection with the Software.

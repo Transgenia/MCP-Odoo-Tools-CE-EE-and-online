@@ -61,7 +61,7 @@ DESCRIPTION = (
     "Preview of odoo-tools by Transgenia for Claude Desktop: the same MCP server and "
     "permission policy as the Claude Code plugin, running locally on your computer and "
     "connecting only to the Odoo you set up (Community, Enterprise or Odoo Online, "
-    "versions 10 to 19). Free, MIT licensed. Needs Python {python}."
+    "versions 10 to 20). Free, MIT licensed. Needs Python {python}."
 )
 
 PLUGIN_ROOT = "${CLAUDE_PLUGIN_ROOT}/"

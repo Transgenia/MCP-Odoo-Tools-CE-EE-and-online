@@ -13,9 +13,15 @@ no form for the connection options.
 from __future__ import annotations
 
 import json
+import os
 import re
+import shutil
+import subprocess
+import textwrap
 from pathlib import Path
 from typing import Any
+
+import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 _REFERENCE = re.compile(r"\$\{user_config\.([A-Za-z0-9_]+)\}")
@@ -250,6 +256,48 @@ def test_a_cloud_session_is_not_promised_the_odoo_tools() -> None:
     # the hook's notes say "a local session" too: test_session_start_hook.SURFACE
 
 
+@pytest.mark.parametrize(("path", "start", "end"), [
+    ("commands/odoo-doctor.md", "3. **Cowork or Claude chat:**", "4. **A cloud session**"),
+    ("skills/odoo-setup-mcp/SKILL.md", "- **2 or 3: Cowork or Claude chat.", "## Phase 1"),
+])
+def test_empty_cowork_panel_with_a_working_cli(path: str, start: str, end: str) -> None:
+    guide = (ROOT / path).read_text(encoding="utf-8")
+    route = " ".join(guide.split(start, 1)[1].split(end, 1)[0].lower().split())
+    for instruction in ("empty connector panel", "if the cli already works",
+                        "existing cli", "same persistent", "local", "same computer",
+                        "secure credential store", "without installing another copy"):
+        assert instruction in route, instruction
+
+
+@pytest.mark.parametrize(("path", "section", "target"), [
+    ("skills/odoo-setup-cli/SKILL.md", "## Step 4", ".claude/tools/odoo-cli/.env"),
+    ("commands/deploy-local.md", "2. Create a credentials file", ".odoo-tools/mcp/odoo.env"),
+])
+def test_first_setup_leaves_both_credentials_empty_and_preserves_existing_settings(
+    tmp_path: Path, path: str, section: str, target: str,
+) -> None:
+    sh = shutil.which("sh")
+    if not sh:
+        pytest.skip("a POSIX shell is required to execute the documented snippet")
+    setup = (ROOT / path).read_text(encoding="utf-8")
+    script = textwrap.dedent(setup.split(section, 1)[1].split("```bash\n", 1)[1].split("```", 1)[0])
+    settings = tmp_path / target
+    settings.parent.mkdir(parents=True)
+    env = {**os.environ, "HOME": tmp_path.as_posix()}
+    subprocess.run([sh, "-c", script], env=env, check=True)
+    # The CLI and MCP both prefer a nonempty API key. On 10-13 an active
+    # placeholder would shadow the only valid credential, the account password.
+    lines = settings.read_text(encoding="utf-8").splitlines()
+    assert any(line.startswith("ODOO_URL=") for line in lines)
+    names = {"ODOO_API_KEY", "ODOO_PASSWORD"}
+    assignments = [line.split("=", 1) for line in lines if line.partition("=")[0] in names]
+    assert sorted(assignments) == [[name, ""] for name in sorted(names)]
+    configured = b"# existing configuration\r\nODOO_DB=existing_sandbox\r\n"
+    settings.write_bytes(configured)
+    subprocess.run([sh, "-c", script], env=env, check=True)
+    assert settings.read_bytes() == configured
+
+
 # --- 1.6.1: a copy the Claude desktop app loaded (a Windows user, 2026-11-08)
 #
 # The 1.6.0 support report showed a data folder .../plugins/data/odoo-tools-inline (how
@@ -283,3 +331,15 @@ def test_an_inline_copy_is_named_where_users_and_claude_look() -> None:
     windows = (ROOT / ".github/workflows/windows-launch.yml").read_text(encoding="utf-8")
     assert 'python: "3.15"' in windows
     assert (ROOT / "evals/inline-copy-report/prompt.md").is_file()
+def test_standard_connection_probes_only_the_selected_model_with_no_business_rows() -> None:
+    for rel in ("commands/odoo-doctor.md", "skills/odoo-setup-mcp/SKILL.md", "skills/odoo-connect/SKILL.md"):
+        text = (ROOT / rel).read_text(encoding="utf-8")
+        assert '"model": "<selected_model>", "domain": [["id", "=", 0]], "fields": ["id"], "limit": 1' in text
+        assert '"model": "res.partner", "fields": ["name"]' not in text
+        assert "observed_version" in text
+
+    cli_setup = (ROOT / "skills/odoo-setup-cli/SKILL.md").read_text(encoding="utf-8")
+    probe = cli_setup.split("node dist/cli.js search '", 1)[1].split("'", 1)[0]
+    args = json.loads(probe)
+    assert args["model"] == "<selected_model>" and args["fields"] == "id"
+    assert json.loads(args["domain"]) == [["id", "=", 0]] and args["limit"] == 1

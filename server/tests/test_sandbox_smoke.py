@@ -2,7 +2,7 @@
 # Copyright (c) 2026 Transgenia (Centrum Transgenia SAS)
 """The permission-policy checks of ``scripts/sandbox_smoke.py`` (design 9.7), without Odoo.
 
-The sandbox matrix runs them against Odoo 10 to 19. Here they run against the
+The sandbox matrix runs them against Odoo 10 to 20. Here they run against the
 real MCP server and its guarded session over a scripted Odoo session
 (``policy_fakes``), so the rules the smoke test expects are the rules the
 policy applies, and a policy that let a call through would be reported.
@@ -46,6 +46,27 @@ def runner(smoke: Any, srv: Any) -> Any:
     def run(name: str, arguments: dict) -> Any:
         return smoke.outcome(srv.call_tool({"name": name, "arguments": arguments}))
     return run
+
+
+def test_count_comparison_rejects_wrong_total_even_if_singleton_controls_pass(smoke, monkeypatch):
+    monkeypatch.syspath_prepend(str(ROOT / "scripts"))
+    import deploy_local
+
+    def reference(url, service, method, args):
+        if method == "authenticate":
+            return 3
+        assert (service, method, args[1], args[3:5]) == ("object", "execute_kw", 3, ["res.partner", "search_count"])
+        domain = args[5][0]
+        return 6 if not domain else int(domain == [["id", "=", 9]])
+
+    def wrong_count(proc, msg_id, name, args):
+        assert name == "odoo_search_count"
+        return {"count": int(args["domain"] != [["id", "=", 0]])}
+
+    monkeypatch.setattr(deploy_local, "rpc", reference)
+    monkeypatch.setattr(smoke, "tool", wrong_count)
+    with pytest.raises(SystemExit, match="visible_count: MCP returned 1, Odoo returned 6"):
+        smoke.compare_partner_counts(None, "http://localhost", "sandbox", "reader", "test", [{"id": 9}])
 
 
 # --- the instance the scripted session stands for -----------------------------------

@@ -7,6 +7,7 @@ from __future__ import annotations
 from typing import Any
 
 from ..compat import resolve_model
+from ..compat.deltas import MAX_VERSION, MIN_VERSION
 from ..compat.detect import EnvFacts
 from ..errors import CompatError, OdooFault, TransportError
 from ..install_check import plugin_identity
@@ -33,7 +34,8 @@ def _administrator(ctx: ToolContext, facts: EnvFacts) -> bool | None:
 @registry.tool(
     "odoo_version",
     "Check the connection end to end (signs in with the configured credentials) "
-    "and return the target Odoo version, edition (community/enterprise), "
+    "and return the observed Odoo series (observed_version) and applied compatibility rules "
+    "(compatibility). The legacy version field is the rules major. Also report edition (community/enterprise), "
     "deployment (onprem/saas), the active transport (json2, jsonrpc or xmlrpc) and "
     "transport_notice, set when the deprecated /xmlrpc or /jsonrpc is in use on Odoo 19+. "
     "'policy' describes the odoo-tools permission policy in force (profile, file, digest, "
@@ -58,10 +60,17 @@ def odoo_version(ctx: ToolContext, args: dict[str, Any]) -> Any:
     # connection check the guided route and /odoo-doctor rely on.
     _ = ctx.session.uid
     facts = ctx.session.facts()
+    observed = facts.observed_series
     result: dict[str, Any] = {
         "plugin": plugin,
         "version": facts.version,
         "raw_version": facts.raw_version,
+        "observed_version": {"major": observed[0], "minor": observed[1]} if observed else None,
+        "compatibility": {
+            "rules_major": facts.version,
+            "rules_minor": facts.minor,
+            "within_documented_majors": MIN_VERSION <= observed[0] <= MAX_VERSION if observed else None,
+        },
         "edition": facts.edition,
         "deployment": facts.deployment,
         "transport": ctx.session.transport.active,

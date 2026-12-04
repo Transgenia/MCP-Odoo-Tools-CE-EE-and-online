@@ -4,6 +4,27 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/) and
 [Semantic Versioning](https://semver.org/).
 
+## [1.6.7] - Unreleased
+
+### Fixed
+
+- `odoo_version` distinguishes the observed server major/minor from the compatibility rules in use.
+  The legacy `version` field still reports the rules major. Odoo 20 now selects its own
+  20.0 rules; 21.0 and higher select the newest compatibility rules (20/99).
+- Extend Standard's Community sandbox and release matrix to 20.0. Its database
+  is initialized locally through the Odoo CLI, as Odoo 20 removed database RPC.
+  Grouped reads use `formatted_read_group`; the restored ORM `read_group` name has a new signature.
+  The external API on Enterprise and Online still depends on edition, subscription and access rights.
+- Standard doctor, setup verification and connection discovery check the requested model using
+  an ID-only query that returns no business records, instead of retrieving contact names.
+- Cowork setup and doctor explain how to keep a working CLI connection when the
+  connector panel is empty and where to save MCP options in local Claude Code.
+  Repeating the CLI setup preserves its existing settings ([#48](https://github.com/Transgenia/MCP-Odoo-Tools-CE-EE-and-online/issues/48)).
+- The CLI and container setup templates leave both credential fields empty so that
+  an example API key cannot override an Odoo 10-13 password. Repeating container
+  setup preserves an existing credentials file. The CLI verifies access with an ID-only
+  read on the selected model, including on older installations without contact rank fields.
+
 ## [1.6.6] - 2026-11-25
 
 ### Documentation

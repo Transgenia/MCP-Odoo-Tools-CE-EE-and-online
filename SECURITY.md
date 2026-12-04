@@ -150,7 +150,7 @@ and checks). Each finding, and where to verify it:
   a human runs `/odoo-doctor`, reads the exact payload on screen, and decides
   to paste it somewhere.
 - **What is sent (allowlist only):** `plugin_version`, `odoo_version_major`
-  (10-19), `odoo_edition` (`community`/`enterprise`/`unknown`),
+  (10-20), `odoo_edition` (`community`/`enterprise`/`unknown`),
   `odoo_deployment` (`onprem`/`saas`/`unknown`), `transport` label,
   `tool_calls_total` and `tool_calls_by_tool` (counters keyed by generic tool
   name only, e.g. `odoo_search_read`). Enforced in code by

@@ -39,6 +39,7 @@ jobs:
           - { src: "odoo:17.0", dst: "odoo:17.0" }
           - { src: "odoo:18.0", dst: "odoo:18.0" }
           - { src: "odoo:19.0", dst: "odoo:19.0" }
+          - { src: "odoo:20.0", dst: "odoo:20.0" }
           - { src: "postgres:10", dst: "postgres:10" }
           - { src: "postgres:12", dst: "postgres:12" }
           - { src: "postgres:13", dst: "postgres:13" }

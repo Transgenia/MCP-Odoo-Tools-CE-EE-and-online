@@ -1,4 +1,10 @@
-# MCP-Odoo-Tools: CE, EE & online (Odoo 10-19)
+# MCP-Odoo-Tools: CE, EE & online (Odoo 10-20)
+
+The Standard server runs locally and talks to the Odoo instance the user selects.
+For Odoo 20, the Community sandbox is exercised directly. Enterprise and Odoo Online
+need a licensed instance with external API access and permissions for the target
+models; acceptance of those tenant-specific paths is separate.
+
 
 > **Where it runs:** the Odoo tools run in Claude Code (terminal, VS Code, JetBrains
 > and the **Code** tab of Claude Desktop). In Cowork and Claude chat the plugin
@@ -14,7 +20,7 @@ The [directory edition for Cowork](https://github.com/Transgenia/MCP-Odoo-Tools-
 [![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-blue)](server/pyproject.toml)
 [![MCP Compatible](https://img.shields.io/badge/MCP-Compatible-orange)](https://modelcontextprotocol.io)
 [![Claude Code plugin](https://img.shields.io/badge/Claude_Code-plugin-D97757?logo=claude&logoColor=white)](https://claude.com/claude-code)
-[![Odoo ERP 10-19](https://img.shields.io/badge/Odoo_ERP-10--19-714B67?logo=odoo&logoColor=white)](https://www.odoo.com)
+[![Odoo ERP 10-20](https://img.shields.io/badge/Odoo_ERP-10--20-714B67?logo=odoo&logoColor=white)](https://www.odoo.com)
 [![Odoo CE | EE | Online](https://img.shields.io/badge/Odoo-CE_%7C_EE_%7C_Online-714B67?logo=odoo&logoColor=white)](docs/compat-matrix.md)
 [![M8ven Score](https://m8ven.ai/badge/mcp/transgenia-mcp-odoo-tools-ce-ee-and-online-zllwvd)](https://m8ven.ai/mcp/transgenia-mcp-odoo-tools-ce-ee-and-online-zllwvd)
 
@@ -32,7 +38,7 @@ Claude Code only (see [Where it works](#where-it-works)):
   new API, saas~18.4 / 19.0+) or JSON-RPC, with automatic XML-RPC fallback, and
   a **cross-version compatibility layer** that
   makes a single tool call work across **Community, Enterprise and online (SaaS)
-  from Odoo 10 through 19**.
+  from Odoo 10 through 20**.
 - **CLI fallback:** a lightweight TypeScript XML-RPC CLI (Node-only) for when
   you can't run the MCP server, or for scripted batch access.
 - **Agents, skills, commands and domain context** to drive both surfaces.
@@ -291,7 +297,7 @@ verifies the connection with `odoo_version`.
 
 Provided by Transgenia, started only when you run the command (Docker required):
 
-- **Sandbox:** PostgreSQL + **Odoo Community** 10.0 to 19.0 on your machine, bound to
+- **Sandbox:** PostgreSQL + **Odoo Community** 10.0 to 20.0 on your machine, bound to
   `127.0.0.1`, with a database (demo data optional) ready for the plugin. Images
   come from `ghcr.io/transgenia` (mirrors of the official `odoo` and `postgres`
   images) with automatic fallback to Docker Hub. Passwords are generated locally
@@ -300,7 +306,7 @@ Provided by Transgenia, started only when you run the command (Docker required):
   file, for the plugin's **Odoo API key** option. Script:
   [`scripts/deploy_local.py`](scripts/deploy_local.py) (standard library only).
   `status`, `down`, `logs` and `destroy --yes` manage it afterwards. Odoo
-  10.0-16.0 are for testing and migrations only (Odoo S.A. maintains the three
+  10.0-17.0 are for testing and migrations only (Odoo S.A. maintains the three
   latest series); images up to 15.0 are amd64-only (ARM Linux needs binfmt/QEMU
   emulation). Each series gets a PostgreSQL it supports.
   **Community (CE) only**: Transgenia cannot provide Odoo Enterprise (licensed by
@@ -374,12 +380,12 @@ sanctioned bulk path.
 
 | Tool | What it does | Odoo |
 |------|--------------|------|
-| `odoo_online_profile` | One read: series and line (`19.0` or `saas~19.2`), deployment and how sure that is, the transport, whether JSON-2 and Odoo's `/doc-bearer` catalog are usable, the deprecation notice and when `/xmlrpc` and `/jsonrpc` disappear, the user and companies, 2FA, the user's API keys with their expiry (names and dates only, never key material), installed applications, imported data modules, Studio, and the Online limits (Custom plan, about 1 call/s, 5-200 e-mails/day, data modules only) | 10-19; API keys 14+, expiry 18+; on 19.0 the module list needs an administrator |
-| `odoo_api_catalog` | A model's methods with their parameter names in order, model-level and read-only flags, for JSON-2 and `odoo_execute` (`ids` + `kwargs`). Exact names from Odoo's own per-database catalog (`/doc-bearer`, custom and Studio methods included) with an administrator's API key on 19.0+; otherwise the plugin's built-in table: base names from saas~18.4 (a model's override may rename one), flags only (`parameters: null`) on 10.0 to saas~18.3 | 10-19 |
-| `odoo_access_check` | Whether the signed-in user may read, write, create and unlink on a model, record by record with `ids` on 18+, and whether the user may export | 10-19; record level 18+, export group 16+ |
-| `odoo_record_documents` | A record's attachments with the main one and an invoice's stored PDF flagged (17+), and one file's content on request (at most 5 MiB). Use it for PDFs: these tools render no reports (`odoo_report` is deprecated) | 10-19 |
-| `odoo_import_preview` | Dry run with Odoo's own importer: the row errors and warnings, and `would_import`. Nothing is saved, but sequence numbers can be consumed and automated actions can fire webhooks | 16-19, JSON-RPC or JSON-2 |
-| `odoo_import` | Atomic `load()`: every row is saved or none is. An `id` column holds external ids and **updates** the records that already have them | 12-19, JSON-RPC or JSON-2 |
+| `odoo_online_profile` | One read: series and line (`19.0` or `saas~19.2`), deployment and how sure that is, the transport, whether JSON-2 and Odoo's `/doc-bearer` catalog are usable, the deprecation notice and when `/xmlrpc` and `/jsonrpc` disappear, the user and companies, 2FA, the user's API keys with their expiry (names and dates only, never key material), installed applications, imported data modules, Studio, and the Online limits (Custom plan, about 1 call/s, 5-200 e-mails/day, data modules only) | 10-20; API keys 14+, expiry 18+; on 19.0 the module list needs an administrator |
+| `odoo_api_catalog` | A model's methods with their parameter names in order, model-level and read-only flags, for JSON-2 and `odoo_execute` (`ids` + `kwargs`). Exact names from Odoo's own per-database catalog (`/doc-bearer`, custom and Studio methods included) with an administrator's API key on 19.0+; otherwise the plugin's built-in table: base names from saas~18.4 (a model's override may rename one), flags only (`parameters: null`) on 10.0 to saas~18.3 | 10-20 |
+| `odoo_access_check` | Whether the signed-in user may read, write, create and unlink on a model, record by record with `ids` on 18+, and whether the user may export | 10-20; record level 18+, export group 16+ |
+| `odoo_record_documents` | A record's attachments with the main one and an invoice's stored PDF flagged (17+), and one file's content on request (at most 5 MiB). Use it for PDFs: these tools render no reports (`odoo_report` is deprecated) | 10-20 |
+| `odoo_import_preview` | Dry run with Odoo's own importer: the row errors and warnings, and `would_import`. Nothing is saved, but sequence numbers can be consumed and automated actions can fire webhooks | 16-20, JSON-RPC or JSON-2 |
+| `odoo_import` | Atomic `load()`: every row is saved or none is. An `id` column holds external ids and **updates** the records that already have them | 12-20, JSON-RPC or JSON-2 |
 
 Both import tools take at most 500 rows per call and never run by themselves:
 the preview does not import, and the agent asks before `odoo_import`. Odoo's
@@ -501,7 +507,7 @@ Corporate notice: <https://transgenia.org/en/legal-privacy.html>.
 
 | Dimension | Coverage |
 |-----------|----------|
-| Versions | Odoo 10 to 19 (compat map + version detection) |
+| Versions | Odoo 10 to 20 (compat map + version detection) |
 | Editions | Community & Enterprise (EE-only models gated with clear errors) |
 | Deployment | Self-hosted & online/SaaS (transport auto-selected) |
 

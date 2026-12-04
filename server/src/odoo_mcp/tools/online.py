@@ -7,7 +7,7 @@ only, asks clients to pace themselves (about one call per second), expires API
 keys (18.0+) and moves to a new saas~X.Y line every few months. These tools make
 that visible, and give the sanctioned bulk path (imports) a safe shape.
 
-They behave the same over XML-RPC, JSON-RPC and JSON-2 on Odoo 10-19, degrading
+They behave the same over XML-RPC, JSON-RPC and JSON-2 on Odoo 10-20, degrading
 per version, except the two import tools: Odoo's XML-RPC cannot marshal the
 ``None`` values an import result carries, so a committed import could read as
 a failure there. Those calls are limited to JSON-2 and JSON-RPC and are never
@@ -110,6 +110,8 @@ def _now() -> datetime.datetime:
 
 def _series(ctx: ToolContext, facts: EnvFacts) -> Series:
     """The unclamped ``(major, minor)``: a 20.0 target stays 20.0 here."""
+    if facts.observed_series is not None:
+        return facts.observed_series
     series = getattr(getattr(ctx.session, "transport", None), "series", None)
     if isinstance(series, tuple) and len(series) == 2:
         return series
@@ -190,7 +192,7 @@ def _many2one(value: Any) -> Any:
     "(Odoo 22; Odoo Online saas~21.1), the signed-in user and companies, 2FA, the user's API "
     "keys with expiry (names and dates only, never key material), installed applications, "
     "imported data modules, whether Studio is installed, and Odoo Online limits (Custom "
-    "plan, about 1 call/s, 5-200 e-mails/day, data modules only). Odoo 10-19; what a "
+    "plan, about 1 call/s, 5-200 e-mails/day, data modules only). Odoo 10-20; what a "
     "version lacks is null.",
     obj({}),
     # A section the policy refuses is reported in "unavailable"; the rest still runs.
@@ -704,7 +706,7 @@ def _attachment_content(call: Any, scope: Any) -> bool:
     "file base64-encoded, only if it belongs to this record and its size is at most "
     "max_bytes (default 1048576 = 1 MiB, at most 5 MiB). Use it for PDFs: these tools "
     "render no reports (odoo_report is deprecated), and it returns documents Odoo already "
-    "stored (e.g. an invoice PDF made when the invoice was sent or printed). Odoo 10-19.",
+    "stored (e.g. an invoice PDF made when the invoice was sent or printed). Odoo 10-20.",
     obj(
         {
             "model": {"type": "string", "description": "technical model name, e.g. account.move"},

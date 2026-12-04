@@ -3,7 +3,15 @@
 **odoo-tools** is built and maintained by [Transgenia](https://transgenia.org)
 (Centrum Transgenia SAS).
 
-## Start here
+## ChatGPT Desktop (local candidate)
+
+Choose a locally executed Work chat, select **Odoo Tools Desktop**, and ask for
+the observed Odoo version. If connection settings are missing, use the local
+configuration instructions in the package README. Include your OS, desktop app
+version, package version and a sanitized error when contacting Transgenia.
+Keep your keys and customer records out of support messages.
+
+## Claude: start here
 
 In Claude Code, run **`/odoo-tools:odoo-setup-mcp`**: the guided route for setup,
 verification, hands-on training, daily use and deployment. No Odoo to practise
