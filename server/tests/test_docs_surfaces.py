@@ -289,10 +289,10 @@ def test_first_setup_leaves_both_credentials_empty_and_preserves_existing_settin
     # placeholder would shadow the only valid credential, the account password.
     lines = settings.read_text(encoding="utf-8").splitlines()
     assert any(line.startswith("ODOO_URL=") for line in lines)
-    assignments = [line for line in lines
-                   if line.startswith(("ODOO_API_KEY=", "ODOO_PASSWORD="))]
-    assert sorted(assignments) == ["ODOO_API_KEY=", "ODOO_PASSWORD="]
-    configured = b"ODOO_API_KEY=\r\nODOO_PASSWORD=example_only\r\n"
+    names = {"ODOO_API_KEY", "ODOO_PASSWORD"}
+    assignments = [line.split("=", 1) for line in lines if line.partition("=")[0] in names]
+    assert sorted(assignments) == [[name, ""] for name in sorted(names)]
+    configured = b"# existing configuration\r\nODOO_DB=existing_sandbox\r\n"
     settings.write_bytes(configured)
     subprocess.run([sh, "-c", script], env=env, check=True)
     assert settings.read_bytes() == configured
