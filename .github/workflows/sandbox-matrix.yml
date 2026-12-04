@@ -65,7 +65,7 @@ jobs:
         run: |
           V="${{ matrix.odoo }}"
           python3 scripts/sandbox_smoke.py --dir "$RUNNER_TEMP/sandbox" --expect "${V%%.*}" --install-automation
-      - name: Portable desktop bundle (local stdio and read-only counts)
+      - name: Portable desktop bundle (local stdio and read-only counts compared with Odoo)
         run: |
           V="${{ matrix.odoo }}"
           python3 scripts/smoke_openai_desktop.py --dir "$RUNNER_TEMP/sandbox" --expect "${V%%.*}"

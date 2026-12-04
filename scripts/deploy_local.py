@@ -288,8 +288,8 @@ NOT_READY = (OSError, xmlrpc.client.ProtocolError, xmlrpc.client.ResponseError,
 def rpc(url: str, service: str, method: str, args: list[Any], timeout: float = 30) -> Any:
     """One Odoo XML-RPC call (``/xmlrpc/2/<service>``). Raises SandboxError on a fault.
 
-    Common and object XML-RPC exist from 10.0 to 20.0; the database service ends in 19.0;
-    ``/jsonrpc`` only appeared in 12.0.
+    The common and object services exist throughout the 10.0-20.0 sandbox
+    range. The database service was removed in 20.0.
     """
     proxy = xmlrpc.client.ServerProxy(
         f"{url}/xmlrpc/2/{service}", transport=_TimeoutTransport(timeout), allow_none=True

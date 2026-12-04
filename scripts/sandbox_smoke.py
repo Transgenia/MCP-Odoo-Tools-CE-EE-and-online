@@ -144,6 +144,31 @@ def tool(proc: subprocess.Popen, msg_id: int, name: str, arguments: dict) -> dic
     return json.loads(text)
 
 
+def compare_partner_counts(proc, url, db, login, secret, records):
+    """Compare MCP with Odoo's own ORM over a separate RPC client on the disposable database."""
+    from deploy_local import rpc
+
+    if len(records) != 1 or type(records[0].get("id")) is not int or records[0]["id"] <= 0:
+        raise SystemExit("A visible sandbox partner is required for the count controls")
+    uid = rpc(url, "common", "authenticate", [db, login, secret, {}])
+    if type(uid) is not int or uid <= 0:
+        raise SystemExit("Odoo refused the sandbox identity used for the reference counts")
+    domains = {"visible_count": [], "known_count": [["id", "=", records[0]["id"]]],
+               "missing_count": [["id", "=", 0]]}
+    counts = {}
+    for msg_id, (label, domain) in enumerate(domains.items(), start=2100):
+        reference = rpc(url, "object", "execute_kw",
+                        [db, uid, secret, "res.partner", "search_count", [domain], {}])
+        result = tool(proc, msg_id, "odoo_search_count", {"model": "res.partner", "domain": domain})
+        count = result.get("count")
+        if type(reference) is not int or type(count) is not int or count != reference:
+            raise SystemExit(f"{label}: MCP returned {count!r}, Odoo returned {reference!r}")
+        counts[label] = count
+    if counts["visible_count"] < 1 or counts["known_count"] != 1 or counts["missing_count"] != 0:
+        raise SystemExit(f"Unexpected sandbox count controls: {counts}")
+    return counts
+
+
 def check_deltas(proc: subprocess.Popen, first_id: int, version: dict) -> dict:
     """Compare each field delta with the live ``fields_get`` of its model."""
     major, minor, raw = parse_version({"server_version": version.get("raw_version", "")})
@@ -834,6 +859,8 @@ def main(argv: list[str]) -> int:
         signed_in = check_credential(version, kind)
         partners = tool(proc, 3, "odoo_search_read",
                         {"model": "res.partner", "fields": ["id"], "limit": 1})
+        counts = compare_partner_counts(proc, url, env_file["ODOO_DB"], login, api_key or password,
+                                        partners.get("records") or [])
         if args.expect == 20:
             if version.get("observed_version") != {"major": 20, "minor": 0} or version.get(
                     "compatibility") != {"rules_major": 20, "rules_minor": 0, "within_documented_majors": True}:
@@ -882,7 +909,8 @@ def main(argv: list[str]) -> int:
               "standard: delegation": delegates, "builder: odoo_version": builder_block,
               "builder: studio tools": builder, "audit": audit}
     report = {"server": server, "odoo": version, "credential": signed_in.as_dict(),
-              "partners_read": len(partners.get("records", [])), "deltas": deltas,
+              "partners_read": len(partners.get("records", [])), "odoo_reference_counts": counts,
+              "deltas": deltas,
               "policy": {name: checks.as_dict() for name, checks in groups.items()}}
     report["policy"]["tier_models"] = {f"{row['group']}:{row['pattern']}": row["found"]
                                        for row in tier_rows}

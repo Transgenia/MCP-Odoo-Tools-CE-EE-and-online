@@ -12,7 +12,14 @@ from pathlib import Path
 from zipfile import ZipFile
 
 from build_openai_desktop import NAME, ROOT, build
-from sandbox_smoke import credential, initialize, read_env, stop_server, tool
+from sandbox_smoke import (
+    compare_partner_counts,
+    credential,
+    initialize,
+    read_env,
+    stop_server,
+    tool,
+)
 
 
 def runtime_environment(environ):
@@ -52,17 +59,13 @@ def main():
                     or version["policy"]["profile"] != "readonly"):
                 raise SystemExit("Unexpected desktop plugin version diagnostic or permission profile")
             result = tool(proc, 3, "odoo_search_read", {"model": "res.partner", "fields": ["id"], "limit": 1})
-            rows = result.get("records") or []
-            if len(rows) != 1 or type(rows[0].get("id")) is not int or rows[0]["id"] <= 0:
-                raise SystemExit("The sandbox must have one visible seeded partner for the count control")
-            for seq, (partner_id, expected) in enumerate(((rows[0]["id"],1),(0,0)),start=4):
-                count = tool(proc, seq, "odoo_search_count", {"model":"res.partner","domain":[["id","=",partner_id]]})
-                if type(count.get("count")) is not int or count["count"] != expected:
-                    raise SystemExit("Desktop count disagrees with the seeded or missing record")
+            counts = compare_partner_counts(proc, env["ODOO_TOOLS_DESKTOP_URL"], settings["ODOO_DB"],
+                                            settings["ODOO_ADMIN_LOGIN"], key or password,
+                                            result.get("records") or [])
         finally:
             stop_server(proc)
     print(json.dumps({"zip_sha256":digest,"major":args.expect,"credential_kind":kind,"transport":version["transport"],
-                      "permission_profile":"readonly","known_count":1,"missing_count":0}))
+                      "permission_profile":"readonly", **counts}))
 
 
 if __name__ == "__main__":

@@ -9,18 +9,27 @@ A 20.0 server selects rules 20/0. A newer major such as 21.0 selects
 20/99 and reports its observed pair (21/0) outside the documented range.
 The 99 is an internal ordering sentinel. The transport uses the real series.
 
-**Odoo 20 evidence by edition.** The Community sandbox exercises JSON-2 with
-a local API key and real records. Enterprise on-premise and Online Custom use
-the external API subject to the user's rights and subscription. Enterprise-only
-models and Online tenant-specific workflows need tests on the relevant licensed
-instance; the CE sandbox does not validate them. The plugin runs on the user's
-computer and calls the selected ERP, without a hosted Transgenia MCP endpoint.
-
-
 The MCP server resolves model/field names and capabilities per detected version,
 edition and deployment. The authoritative, testable source is
 [`server/src/odoo_mcp/compat/deltas.py`](../server/src/odoo_mcp/compat/deltas.py);
 this page summarizes it.
+
+## Coverage by edition and client
+
+| Odoo deployment | Scope and evidence |
+|-----------------|--------------------|
+| Community 10.0-20.0 | The [sandbox matrix](../.github/workflows/sandbox-matrix.yml) starts a real database for each of the eleven stable series. The MCP server and portable desktop bundle sign in with a password on 10-13, an API key on 14-18, and an API key over JSON-2 on 19-20. |
+| Enterprise on-premise | The connector uses the instance's external API and the configured user's permissions. Enterprise-only models, installed modules and record rules require verification on a licensed instance. |
+| Odoo Online | External API access requires a Custom plan. The Community matrix covers stable releases. SaaS minor versions and tenant-specific workflows require a check on an eligible Online database. See [Odoo's API access terms](https://www.odoo.com/documentation/20.0/developer/reference/external_api.html) and [supported releases](https://www.odoo.com/documentation/20.0/administration/supported_versions.html). |
+
+The plugin runs on the user's computer and calls the selected ERP. The matrix
+exercises the MCP processes directly. For each stable series it compares three
+`res.partner` counts from each entry point with Odoo's own `search_count` via
+a separate XML-RPC client using the same sandbox account: all visible partners,
+one known partner and an absent ID. Installing the plugin, authorizing it and
+running it in a desktop app are separate checks. See [Claude Code and
+Cowork](../README.md#where-it-works) and the [ChatGPT Desktop pilot](../distribution/openai-desktop/README.md)
+for client-specific setup.
 
 ## Detection
 
@@ -117,7 +126,7 @@ group domain; `orderby` becomes `order`.
 | Endpoint | Series | Credential | Notes |
 |----------|--------|------------|-------|
 | `/xmlrpc/2` | 10.0 to 21.0 | password, or API key 14+ | deprecated in 19.0 (moved to the auto-installed `rpc` module); every call logs a WARNING on the Odoo server; removed in **Odoo 22** and **Odoo Online saas~21.1** |
-| `/jsonrpc` | 12.0 to 21.0 | password, or API key 14+ | same as `/xmlrpc/2` (both go through `dispatch_rpc`, 14-19) |
+| `/jsonrpc` | 10.0 to 21.0 | password, or API key 14+ | Already present in [10.0](https://github.com/odoo/odoo/blob/10.0/odoo/http.py#L1675) and [11.0](https://github.com/odoo/odoo/blob/11.0/odoo/http.py#L1662). Same deprecation schedule as `/xmlrpc/2`. |
 | JSON-2 `POST /json/2/<model>/<method>` | **saas~18.4, 19.0+** | **API key only** (`Authorization: bearer`) | named arguments only; `X-Odoo-Database` header; no deprecation log; a JSON error body means Odoo rolled the call back |
 
 `ODOO_TRANSPORT_PREF=auto` (default) decides from the unclamped series S, the
