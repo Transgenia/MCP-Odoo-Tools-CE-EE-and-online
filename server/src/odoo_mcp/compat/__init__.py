@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 Transgenia (Centrum Transgenia SAS)
-"""Cross-version compatibility layer for Odoo 10-19 / CE / EE / online."""
+"""Cross-version compatibility layer for Odoo 10-20 / CE / EE / online."""
 
 from .detect import EnvFacts, probe
 from .resolve import (

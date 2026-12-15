@@ -225,7 +225,7 @@ def odoo_execute(ctx: ToolContext, args: dict[str, Any]) -> Any:
 @registry.tool(
     "odoo_read_group",
     "Server-side GROUP BY aggregation (pushes grouping to the database instead "
-    "of pulling rows). Classic read_group arguments and output on Odoo 10-19; from "
+    "of pulling rows). Classic read_group arguments and output on Odoo 10-20; from "
     "saas~18.4 it runs on formatted_read_group (classic read_group is deprecated in "
     "19.0 and gone from saas~19.1), and a field without a default aggregator is "
     "listed in dropped_fields.",
@@ -257,7 +257,7 @@ def odoo_read_group(ctx: ToolContext, args: dict[str, Any]) -> Any:
         return formatted_group(ctx, model, args)
     if facts.series >= (17, 0):
         # Odoo accepts "amount:sum junk" on the classic path and drops the tail without a
-        # word. From 17.0 (the series Odoo still supports) the tool refuses it, as on
+        # word. From 17.0 (the boundary used for expression validation) the tool refuses it, as on
         # formatted_read_group; 10-16 keep Odoo's own behaviour.
         for spec in args["fields"]:
             _check_field_spec(spec)

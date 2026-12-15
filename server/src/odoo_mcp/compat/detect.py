@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import re
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any
 from urllib.parse import urlsplit
 
@@ -18,7 +18,7 @@ Deployment = str  # "onprem" | "saas" | "unknown"
 
 
 # Minor given to a version clamped down from a newer major: it is past every
-# saas~19.x line, so removals made on those lines apply to it too.
+# known SaaS line, so removals made on those lines apply to it too.
 NEWER_THAN_KNOWN_MINOR = 99
 
 
@@ -31,6 +31,8 @@ class EnvFacts:
     # 0 on a stable series (18.0); N on Odoo Online's saas~<major>.N lines,
     # which sit between two stable series: 18.0 < saas~18.1 < ... < 19.0.
     minor: int = 0
+    # From the version payload before choosing compatibility rules; None if unrecognised.
+    observed_series: tuple[int, int] | None = None
 
     @property
     def series(self) -> tuple[int, int]:
@@ -41,11 +43,11 @@ class EnvFacts:
         if v == self.version:
             return self
         minor = NEWER_THAN_KNOWN_MINOR if self.version > MAX_VERSION else 0
-        return EnvFacts(v, self.edition, self.deployment, self.raw_version, minor)
+        return replace(self, version=v, minor=minor)
 
 
-def parse_version(version_info: dict[str, Any]) -> tuple[int, int, str]:
-    """Major, minor and raw string of a ``common.version()`` payload.
+def _reported_version(version_info: dict[str, Any]) -> tuple[tuple[int, int] | None, str]:
+    """Series and raw string of a ``common.version()`` payload.
 
     ``server_version_info`` is ``[18, 0, ...]`` on a stable series and
     ``["saas~18", 1, ...]`` on Odoo Online (``server_version`` "saas~18.1+e").
@@ -56,12 +58,19 @@ def parse_version(version_info: dict[str, Any]) -> tuple[int, int, str]:
         major = re.search(r"(\d+)", str(info[0]))
         if major:
             minor = info[1] if len(info) > 1 and isinstance(info[1], int) else 0
-            return int(major.group(1)), minor, raw
+            return (int(major.group(1)), minor), raw
     # fall back to parsing the string, e.g. "16.0", "saas~17.2+e", "10.0"
     m = re.search(r"(\d+)(?:\.(\d+))?", raw)
     if m:
-        return int(m.group(1)), int(m.group(2) or 0), raw
-    return MAX_VERSION, 0, raw  # optimistic default: newest
+        return (int(m.group(1)), int(m.group(2) or 0)), raw
+    return None, raw
+
+
+def parse_version(version_info: dict[str, Any]) -> tuple[int, int, str]:
+    """Major, minor and raw version; retain the historical fallback for rule selection."""
+    observed, raw = _reported_version(version_info)
+    major, minor = observed or (MAX_VERSION, 0)
+    return major, minor, raw
 
 
 def parse_major(version_info: dict[str, Any]) -> tuple[int, str]:
@@ -98,7 +107,8 @@ def probe(
     ``module_installed`` is an authoritative check (queries ``ir.module.module``)
     used to confirm Enterprise when the version string alone is inconclusive.
     """
-    version, minor, raw = parse_version(version_info)
+    observed, raw = _reported_version(version_info)
+    version, minor = observed or (MAX_VERSION, 0)
     edition = detect_edition_from_version(version_info)
     if edition == "unknown" and module_installed is not None:
         try:
@@ -109,5 +119,6 @@ def probe(
             edition = "unknown"
     deployment = detect_deployment(base_url)
     return EnvFacts(
-        version=version, edition=edition, deployment=deployment, raw_version=raw, minor=minor
+        version=version, edition=edition, deployment=deployment, raw_version=raw, minor=minor,
+        observed_series=observed,
     ).clamp()

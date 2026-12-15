@@ -56,13 +56,21 @@ Then:
    `user_config_unsupported` is the app's own name for this case: expected, on
    macOS and Windows alike, and not a fault of the plugin or the app, so never
    present it as a bug to report. Updating the plugin does not change it: every
-   version needs the connection options. Offer, in this order:
+   version needs the connection options. This also explains an empty connector
+   panel. If the CLI already works in Cowork, keep using the existing CLI. Its
+   settings can be reused across sessions that have access to the same persistent
+   CLI folder and its private `.env`. Values entered only for one shell session
+   expire with that session. A successful CLI read confirms only the CLI path.
+   For the plugin's MCP tools, offer, in this order:
    1. A **local** session of the **Code** tab of Claude Desktop (on the user's
       computer, not a cloud session), or Claude Code. The plugin installed on
       their Claude account appears there as a synced plugin when they sign in with
-      the same account. If it does not, they install it for their user: **+** >
+      the same account. Use that plugin without installing another copy. If it
+      does not appear, they install it for their user: **+** >
       **Add plugins** in a local session, with the scope of their user account.
-      Then run `/odoo-tools:odoo-setup-mcp`. Claude Code itself
+      Run `/odoo-tools:odoo-setup-mcp` there once. The saved connection options
+      stay on the same computer; the key is held in its secure credential store.
+      Claude Code itself
       needs no administrator rights on the computer; on a Team or Enterprise plan
       the organization decides which plugins its members get and whether the
       Code tab offers local sessions.
@@ -112,7 +120,12 @@ Then:
    policy. Say so, run the copies check of step 0 (this is Claude Code), and stop
    here.
 
-   Otherwise report: `version`, `edition`
+   Otherwise report the server's `observed_version` (major and minor). If it
+   is null, say the version is unconfirmed. On older plugins use `raw_version`
+   when present. The legacy `version` field selects compatibility rules and
+   can be clamped. When `compatibility.within_documented_majors` is false,
+   identify the rules major separately and say the target is outside the
+   documented Odoo 10-20 range. Also report `edition`
    (community/enterprise), `deployment` (onprem/saas), `transport` (`json2`,
    `jsonrpc`, `xmlrpc` or `jsonrpc(auto)`) and, when it is not null,
    `transport_notice`: Odoo 19 deprecates `/xmlrpc` and `/jsonrpc` and Odoo 22
@@ -136,9 +149,17 @@ Call `odoo_connections` and list active sessions.
 
 ## 3. Data access
 
-Do a bounded sanity read to confirm data access:
-`odoo_search_read { "model": "res.partner", "fields": ["name"], "limit": 1 }`.
-Then call the read-only `odoo_online_profile` and add to the table its `series`
+Use the technical model the user wants to read. If none is specified, ask for
+one or finish with version and policy only. When available and permitted,
+`odoo_access_check` with `operations: ["read"]` reports the model-level right.
+Run this probe only on the selected model (replace the placeholder):
+`odoo_search_read { "model": "<selected_model>", "domain": [["id", "=", 0]], "fields": ["id"], "limit": 1 }`.
+An empty reply confirms this query completed. It does not establish which
+business records are visible. Distinguish a plugin policy refusal, an Odoo
+access denial, a connection error and an inconclusive check. Do not try a
+different model, request broader permissions or retrieve contacts as a fallback.
+
+For an explicitly requested detailed Online diagnosis, call the read-only `odoo_online_profile` and add to the table its `series`
 (e.g. `saas~19.2` on Odoo Online), `deployment_confidence` and any `hints` (for
 example an API key that expires soon). When `deployment` is `saas`, also list its
 `online_hints`. Only now, if Odoo refused the connection, do the Odoo-side checks
@@ -194,10 +215,10 @@ purposes of continuous improvement of the plugin:
 > of transport fallback robustness (XML-RPC vs JSON-RPC surface, Odoo 17+
 > `/jsonrpc` API-key refusal handling), schema-cache TTL calibration
 > (`SchemaCache`, default 300s), documentation accuracy for CE/EE/online
-> behavior across Odoo 10-19, and regression-test coverage for the generic tool
+> behavior across Odoo 10-20, and regression-test coverage for the generic tool
 > surface (`odoo_search/read/search_read/create/write/unlink/execute/fields_get/
 > export/report/studio`). It contains strictly: `plugin_version` (this repo's
-> `server` package version), `odoo_version_major` (integer 10-19 from
+> `server` package version), `odoo_version_major` (integer 10-20 from
 > `common.version()`), normalized `odoo_edition` and `odoo_deployment` labels,
 > the configured `transport` preference label, and aggregate counters
 > `tool_calls_total` / `tool_calls_by_tool` keyed exclusively by known generic

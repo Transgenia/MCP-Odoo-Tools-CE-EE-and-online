@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 Transgenia (Centrum Transgenia SAS)
-"""Declarative cross-version delta map for Odoo 10-19.
+"""Declarative cross-version delta map for Odoo 10-20.
 
 This is DATA, not logic. New deltas are added here and covered by table-driven
 tests. All entries reflect publicly known Odoo API/schema changes; version
@@ -22,7 +22,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 MIN_VERSION = 10
-MAX_VERSION = 19
+MAX_VERSION = 20
 
 
 @dataclass(frozen=True)
@@ -80,6 +80,7 @@ class MethodDelta:
     use_instead: str = ""
     prefer_from: tuple[int, int] | None = None
     note: str = ""
+    restored_in: tuple[int, int] | None = None  # same name, possibly a different signature
 
 
 @dataclass(frozen=True)
@@ -145,8 +146,8 @@ FIELD_REMOVED: tuple[FieldRemoved, ...] = (
 
 # --- Method deltas -----------------------------------------------------------
 # Checked in odoo/orm/models.py and addons/web/models/models.py of saas-18.4,
-# 19.0, saas-19.1 to saas-19.4 and master. A version clamped down from 20+ is
-# (19, 99), past every saas~19 line, which matches 20.0 for these entries.
+# 19.0, saas-19.1 to saas-19.4 and 20.0. Grouping through the dedicated tool
+# keeps the formatted result on 20.0 even though the ORM name exists again.
 METHOD_DELTAS: tuple[MethodDelta, ...] = (
     MethodDelta(
         "formatted_read_group",
@@ -156,6 +157,7 @@ METHOD_DELTAS: tuple[MethodDelta, ...] = (
     MethodDelta(
         "read_group",
         removed_in=(19, 1),
+        restored_in=(20, 0),
         use_instead="formatted_read_group",
         prefer_from=(18, 4),
         note="classic read_group: deprecated in 19.0, absent on saas~19.1 to saas~19.4, "

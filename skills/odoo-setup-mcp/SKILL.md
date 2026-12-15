@@ -1,7 +1,7 @@
 ---
 name: odoo-setup-mcp
 description: >-
-  START HERE. The guided route of the odoo-tools plugin by Transgenia: setup, training, daily use and deployment of Claude + Odoo (Community, Enterprise, Odoo Online, versions 10-19). Use when the user installs the plugin, asks how to start, how to connect Odoo, wants to learn or practice, wants a local sandbox, is taking it to their team or production, or when odoo_version fails or the Odoo tools are missing (for example an empty "odoo — Runs in each session" panel under the plugin's Connectors tab, or the app reports its server as not_started with the reason user_config_unsupported). Any Python 3.9 or newer runs the server, 3.15 included: never suggest another version. Also when odoo_version answers without a `policy` block, or Configure options shows no Permission profile: an odoo-tools copy older than 1.5.0 answered (often a second copy), so stop before any write and run the copies check (run_stdio.py --check-copies).
+  START HERE. The guided route of the odoo-tools plugin by Transgenia: setup, training, daily use and deployment of Claude + Odoo (Community, Enterprise, Odoo Online, versions 10-20). Use when the user installs the plugin, asks how to start, how to connect Odoo, wants to learn or practice, wants a local sandbox, is taking it to their team or production, or when odoo_version fails or the Odoo tools are missing (for example an empty "odoo — Runs in each session" panel under the plugin's Connectors tab, or the app reports its server as not_started with the reason user_config_unsupported). Any Python 3.9 or newer runs the server, 3.15 included: never suggest another version. Also when odoo_version answers without a `policy` block, or Configure options shows no Permission profile: an odoo-tools copy older than 1.5.0 answered (often a second copy), so stop before any write and run the copies check (run_stdio.py --check-copies).
 ---
 
 # odoo-tools — guided route (start here)
@@ -114,8 +114,12 @@ a terminal.
   matrix says Cowork "doesn't prompt for values" and ignores an MCP server whose
   options have no default, and chat ignores a plugin's local MCP server. The install is
   fine and the skills and commands loaded, but they cannot reach Odoo without the
-  tools. Say it plainly, tell the user nothing is wrong with their account, and
-  offer:
+  tools. This explains an empty connector panel. If the CLI already works in
+  Cowork, keep the existing CLI and skip CLI setup. It reads its private
+  `.env` from its installation folder on each run. Later sessions can reuse it
+  if they can access that same persistent folder. Values supplied only to a
+  shell session expire with that session. CLI success confirms only the CLI
+  connection. For the plugin's MCP tools, offer:
   1. **Claude Code on their computer** (recommended): a terminal, VS Code,
      JetBrains, or a **local** session of the Code tab of Claude Desktop (not a
      cloud session, which lacks the options saved on their computer). A plugin
@@ -126,9 +130,12 @@ a terminal.
      the scope of their user account. Claude Code needs no administrator rights:
      its native installer puts it in the user's home folder. On a Team or
      Enterprise plan the organization decides which plugins its members get and
-     whether the Code tab offers local sessions. Continue from Step 1B.
+     whether the Code tab offers local sessions. If the synced plugin appears,
+     use it without installing another copy. Continue from Step 1B: the options
+     entered in Step 1C stay on the same computer, with the key in its secure
+     credential store.
   2. **Cowork only: the CLI fallback**, `/odoo-tools:odoo-setup-cli` (Node 18+),
-     when the session can run Node, reach their Odoo, and the user can edit the
+     for a first-time CLI setup when the session can run Node, reach their Odoo, and the user can edit the
      CLI's `.env` file themselves. The key must not be typed into the chat: advise
      a dedicated, least-privilege, short-lived API key. Not in Claude chat, which
      has no safe place to enter the key.
@@ -277,11 +284,23 @@ Otherwise the connection works end to end. Report the version, edition
 (community/enterprise), deployment (onprem/saas) and active transport, and
 `plugin.copy`. On Odoo 19+ the transport should be `json2`; a `transport_notice`
 means the deprecated endpoints are in use (typically no API key set), and it
-says how to fix that. Then a bounded read:
-`odoo_search_read { "model": "res.partner", "fields": ["name"], "limit": 3 }`.
+says how to fix that. Report the server's `observed_version` (null means
+unconfirmed), or `raw_version` on an older plugin. A false
+`compatibility.within_documented_majors` flags a release outside the documented
+range. The legacy `version` value is the rules major, not evidence of the target's version.
+
+Use the technical model the user wants to read. If none is specified, ask for
+one or finish with version and policy only. When available and permitted,
+`odoo_access_check` with `operations: ["read"]` reports the model-level right.
+Run this probe only on the selected model (replace the placeholder):
+`odoo_search_read { "model": "<selected_model>", "domain": [["id", "=", 0]], "fields": ["id"], "limit": 1 }`.
+An empty reply confirms this query completed. It does not establish which
+business records are visible. Distinguish a plugin policy refusal, an Odoo
+access denial, a connection error and an inconclusive check. Do not try a
+different model, request broader permissions or retrieve contacts as a fallback.
 
 **Odoo Online** (`deployment` saas, or a `saas~` version such as `saas~19.2`):
-also call `odoo_online_profile`. Show the user its `series`, when their API
+if the user wants detailed Online diagnostics, call `odoo_online_profile`. Show the user its `series`, when their API
 key expires (`api_keys`, `hints`) and the `online_hints` (Custom plan, about 1
 call per second, the daily e-mail limit, data modules only).
 
@@ -341,7 +360,7 @@ Show this map and offer to try any item:
 | Ask anything about the data | just ask — the `odoo` agent and the MCP tools answer |
 | Health check of the connection | `/odoo-doctor` |
 | Export records (CSV/JSON) | `/odoo-export` |
-| Version differences 10-19 | `/odoo-tools:odoo-crossversion` |
+| Version differences 10-20 | `/odoo-tools:odoo-crossversion` |
 | Custom fields / automations | `/odoo-tools:odoo-studio-style` |
 | Migration planning between versions | the `odoo-migrator` agent |
 | Local sandbox: start / stop / status | `/odoo-tools:deploy-local status` |

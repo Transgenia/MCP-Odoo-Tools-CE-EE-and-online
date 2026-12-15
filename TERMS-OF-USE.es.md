@@ -19,7 +19,7 @@ Los presentes Términos de Uso (en adelante, los **“Términos”**) establecen
   - (a) el *plugin* odoo-tools para Claude Code;
   - (b) el servidor MCP `odoo-mcp-tools`, publicado también en PyPI;
   - (c) la interfaz de línea de comandos (CLI) de respaldo;
-  - (d) las herramientas para crear un entorno local de pruebas (*sandbox*) con Odoo Community Edition, versiones 10.0 a 19.0 (las imágenes de Odoo y de PostgreSQL que esas herramientas descargan se rigen por la sección 4.1);
+  - (d) las herramientas para crear un entorno local de pruebas (*sandbox*) con Odoo Community Edition, versiones 10.0 a 20.0 (las imágenes de Odoo y de PostgreSQL que esas herramientas descargan se rigen por la sección 4.1);
   - (e) la imagen de contenedor `ghcr.io/transgenia/odoo-mcp-tools` (los componentes de terceros incluidos en la imagen, como el sistema operativo base y el intérprete de Python, conservan sus propias licencias); y
   - (f) su documentación, habilidades (*skills*), comandos, agentes y *hooks*.
 - Por **“los Servicios”** se entienden el repositorio público y su sistema de *issues*, la documentación publicada por Transgenia.org, los canales oficiales de contacto descritos en la sección 14 y cualquier soporte gratuito que Transgenia.org preste en relación con el Software.

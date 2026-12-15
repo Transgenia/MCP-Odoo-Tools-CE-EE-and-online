@@ -244,7 +244,7 @@ class OdooSession:
         """``[[id, display name], ...]`` on every version.
 
         The ``name_get`` method is gone in Odoo 18 (deprecated in 17), while the
-        ``display_name`` field reads the same name on 10-19. No caching: the id
+        ``display_name`` field reads the same name on 10-20. No caching: the id
         sets are arbitrary.
         """
         rows = self.execute(model, "read", [ids], {"fields": ["display_name"]})

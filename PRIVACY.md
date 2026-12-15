@@ -1,8 +1,9 @@
 # Privacy policy: Odoo Tools plugin
 
-_Last updated: 2026-10-29. Applies to the `odoo-tools` Claude plugin in this
+_Last updated: 2026-12-02. Applies to the `odoo-tools` Claude plugin in this
 repository (MCP server, CLI fallback, skills, commands, agents and hooks), and to
-the Claude Desktop extension preview built from it._
+the Claude Desktop extension preview built from it. The local ChatGPT Desktop
+candidate has its own configuration details below._
 
 Publisher: Transgenia (Centrum Transgenia SAS), dev@transgenia.org.
 Corporate privacy notice: <https://transgenia.org/en/legal-privacy.html>.
@@ -108,6 +109,20 @@ none is sent to Transgenia.
   directory (`~/.claude/plugins/data/…`).
 - Delete the `diagnostics` folder in that data directory whenever you like; the
   plugin starts new files on the next session.
+
+## Local ChatGPT Desktop candidate
+
+The local desktop package also uses the Standard MCP server. Its Windows
+configuration command protects the Odoo connection, including its credential,
+with DPAPI for the current OS user. A local secret manager can instead provide
+the desktop-specific environment variables. The launcher passes the selected
+connection to its read-only child process. Odoo responses requested by the user
+go to the MCP client and its model provider under the user's ChatGPT account
+settings. The desktop package has no Transgenia-hosted MCP endpoint. The
+server's metadata-only audit output goes to stderr; retention of host logs
+depends on the client. To remove the saved Windows profile, delete
+`%LOCALAPPDATA%\Transgenia\OdooTools\ChatGPTDesktop\profile.dpapi`. Revocation
+of the corresponding Odoo key is managed separately by its owner in Odoo.
 
 ## Contact
 

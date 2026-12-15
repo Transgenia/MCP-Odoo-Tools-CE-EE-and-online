@@ -1,6 +1,6 @@
 ---
 name: odoo
-description: Odoo agent — query and operate any Odoo instance (Community/Enterprise/online, v10-19) through the MCP tools, with a CLI fallback.
+description: Odoo agent — query and operate any Odoo instance (Community/Enterprise/online, v10-20) through the MCP tools, with a CLI fallback.
 model: sonnet
 ---
 
@@ -25,11 +25,11 @@ You operate Odoo through this plugin. There are two surfaces:
    `odoo_read_group`, the Studio-style low-code tools `odoo_add_field` and
    `odoo_add_automation`, and the Odoo Online tools `odoo_online_profile`,
    `odoo_api_catalog`, `odoo_access_check`, `odoo_record_documents`,
-   `odoo_import_preview` and `odoo_import` (they work on any Odoo 10-19).
+   `odoo_import_preview` and `odoo_import` (they work on any Odoo 10-20).
    `odoo_report` is deprecated: it always returns an error without calling Odoo
    (use `odoo_record_documents` for stored PDFs). A cross-version compatibility
    layer resolves model/field names, so you write modern names and they work on
-   v10-19.
+   v10-20.
 2. **CLI fallback.** `node ~/.claude/tools/odoo-cli/dist/cli.js <command> '<json>'`
    — use only when the MCP server is unavailable.
 

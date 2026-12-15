@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 Transgenia (Centrum Transgenia SAS)
-"""Clean-room MCP server for Odoo CE/EE/online, versions 10-19.
+"""Clean-room MCP server for Odoo CE/EE/online, versions 10-20.
 
 This package is an original implementation. It does NOT derive from any
 AGPL-licensed Odoo MCP project; it only relies on Odoo's public XML-RPC /
@@ -12,4 +12,4 @@ themselves copyrightable.
 # older odoo-mcp-tools installed in site-packages would otherwise answer an
 # importlib.metadata lookup. scripts/check_release_version.py keeps it equal to
 # pyproject.toml and the plugin manifests.
-__version__ = "1.6.6"
+__version__ = "1.6.7"

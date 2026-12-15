@@ -399,14 +399,14 @@ def test_release_version_check_reads_the_pins_and_a_real_section(tmp_path: Path)
         assert module.problems("2.0.1") == expected, name
 
 
-# --------------------------------------------- sandbox: Odoo 10.0-19.0 + XML-RPC
+# --------------------------------------------- sandbox: Odoo 10.0-20.0 + XML-RPC/CLI
 
 
 @pytest.mark.parametrize("version,postgres,platform_", [
     ("10.0", "10", "linux/amd64"), ("11.0", "10", "linux/amd64"),
     ("12.0", "12", "linux/amd64"), ("13.0", "12", "linux/amd64"),
     ("14.0", "13", "linux/amd64"), ("15.0", "13", "linux/amd64"),
-    ("16.0", "16", ""), ("17.0", "16", ""), ("18.0", "16", ""), ("19.0", "16", ""),
+    ("16.0", "16", ""), ("17.0", "16", ""), ("18.0", "16", ""), ("19.0", "16", ""), ("20.0", "16", ""),
 ])
 def test_each_series_gets_its_postgres_and_platform(tmp_path: Path, version: str,
                                                     postgres: str, platform_: str) -> None:
@@ -414,14 +414,17 @@ def test_each_series_gets_its_postgres_and_platform(tmp_path: Path, version: str
     assert env["ODOO_IMAGE"] == f"odoo:{version}"
     assert env["POSTGRES_IMAGE"] == f"postgres:{postgres}"
     assert env["ODOO_PLATFORM"] == platform_
+    conf = (tmp_path / version / "odoo.conf").read_text()
+    assert ("http_interface = 0.0.0.0" in conf) == (int(version.split(".")[0]) >= 20)
+    assert "127.0.0.1:${ODOO_PORT:?}:8069" in dl.COMPOSE_FILE
 
 
 def test_every_offered_series_is_mapped_and_mirrored() -> None:
-    assert dl.ODOO_VERSIONS == tuple(f"{v}.0" for v in range(10, 20))
+    assert dl.ODOO_VERSIONS == tuple(f"{v}.0" for v in range(10, 21))
     assert set(dl.POSTGRES_FOR) == set(dl.ODOO_VERSIONS)
     assert dl.UNSUPPORTED <= set(dl.ODOO_VERSIONS)
     # Odoo S.A. maintains the three latest majors only.
-    assert set(dl.ODOO_VERSIONS) - dl.UNSUPPORTED == {"17.0", "18.0", "19.0"}
+    assert set(dl.ODOO_VERSIONS) - dl.UNSUPPORTED == {"18.0", "19.0", "20.0"}
     mirror = (ROOT / ".github/workflows/mirror-images.yml").read_text()
     for version in dl.ODOO_VERSIONS:
         assert f'"odoo:{version}"' in mirror, version
@@ -522,3 +525,16 @@ def test_amd64_emulation_check_is_linux_arm_only(monkeypatch: pytest.MonkeyPatch
     monkeypatch.setattr(dl.platform, "system", lambda: "Linux")
     monkeypatch.setattr(dl.platform, "machine", lambda: "x86_64")
     assert dl.amd64_emulation_missing() is False
+
+def test_openai_desktop_guidance_is_local_and_claude_remains_default(monkeypatch: pytest.MonkeyPatch) -> None:
+    from odoo_mcp.errors import ConfigError
+    from odoo_mcp.server import _with_guidance
+
+    server = McpServer(Settings())
+    monkeypatch.setenv("ODOO_MCP_CLIENT", "openai-desktop")
+    instructions = server.initialize({})["instructions"]
+    assert "ChatGPT desktop" in instructions and "odoo_version" in instructions
+    error = _with_guidance(ConfigError("incomplete connection"))
+    assert "local Odoo Tools profile" in error and "/odoo-tools:" not in error + instructions
+    monkeypatch.delenv("ODOO_MCP_CLIENT")
+    assert "/odoo-tools:odoo-setup-mcp" in server.initialize({})["instructions"]

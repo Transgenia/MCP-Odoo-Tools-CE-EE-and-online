@@ -53,7 +53,7 @@ def _run(session: _Session, **args: Any) -> dict[str, Any]:
     ((10, 0), "read_group"), ((17, 0), "read_group"), ((18, 0), "read_group"),
     ((18, 3), "read_group"), ((18, 4), "formatted_read_group"),
     ((19, 0), "formatted_read_group"), ((19, 2), "formatted_read_group"),
-    ((20, 0), "formatted_read_group"),  # clamped to (19, 99)
+    ((20, 0), "formatted_read_group"),  # stable dict contract on Odoo 20
 ])
 def test_the_method_follows_the_series(series: tuple[int, int], method: str) -> None:
     session = _Session(series)
@@ -238,7 +238,7 @@ def _facts(series: tuple[int, int]) -> EnvFacts:
 
 @pytest.mark.parametrize(("method", "series", "available"), [
     ("formatted_read_group", (18, 3), False), ("formatted_read_group", (18, 4), True),
-    ("read_group", (19, 0), True), ("read_group", (19, 1), False), ("read_group", (20, 0), False),
+    ("read_group", (19, 0), True), ("read_group", (19, 1), False), ("read_group", (20, 0), True),
     ("check_access_rights", (19, 0), True), ("check_access_rights", (19, 1), False),
     ("has_access", (17, 0), False), ("has_access", (18, 0), True),
     ("search_read", (10, 0), True),  # not in the table: assumed available
@@ -250,6 +250,7 @@ def test_method_availability(method: str, series: tuple[int, int], available: bo
 @pytest.mark.parametrize(("method", "series", "resolved"), [
     ("read_group", (18, 0), "read_group"), ("read_group", (18, 4), "formatted_read_group"),
     ("read_group", (19, 3), "formatted_read_group"),
+    ("read_group", (20, 0), "formatted_read_group"),
     ("check_access_rights", (18, 0), "check_access_rights"),
     ("check_access_rights", (19, 1), "has_access"),
     ("search", (19, 0), "search"),

@@ -263,7 +263,7 @@ jobs:
             org.opencontainers.image.version=${{ steps.meta.outputs.version }}
             org.opencontainers.image.vendor=Transgenia
             org.opencontainers.image.licenses=MIT
-            org.opencontainers.image.description=odoo-tools MCP server by Transgenia (Odoo 10-19, CE/EE/online)
+            org.opencontainers.image.description=odoo-tools MCP server by Transgenia (Odoo 10-20, CE/EE/online)
 
   github-release:
     needs: [build-standard, container]

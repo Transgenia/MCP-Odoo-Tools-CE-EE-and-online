@@ -64,7 +64,7 @@ from .policy import Policy
 from .policy.guard import GuardedSession, ManagerView
 from .policy.texts import description_suffix, instructions_line
 from .registry import ToolContext, ToolDef, registry, validate_arguments
-from .support import INSTRUCTIONS, SETUP_HINT, SUPPORT_LINE
+from .support import SUPPORT_LINE, server_instructions, setup_hint
 from .telemetry import PLUGIN_VERSION
 from .tenancy import ConnectionManager
 
@@ -96,7 +96,7 @@ def _with_guidance(exc: OdooMcpError) -> str:
     """Connection problems also say where to fix them and who can help."""
     text = str(exc)
     if isinstance(exc, (ConfigError, AuthError, TransportError)):
-        text = f"{text}\n{SETUP_HINT}\n{SUPPORT_LINE}"
+        text = f"{text}\n{setup_hint()}\n{SUPPORT_LINE}"
     return text
 
 
@@ -219,7 +219,7 @@ class McpServer:
             "protocolVersion": version,
             "capabilities": {"tools": {"listChanged": False}},
             "serverInfo": {"name": SERVER_NAME, "version": PLUGIN_VERSION},
-            "instructions": f"{INSTRUCTIONS}\n{line}\n",
+            "instructions": f"{server_instructions()}\n{line}\n",
         }
 
     def list_tools(self) -> dict[str, Any]:

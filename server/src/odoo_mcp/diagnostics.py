@@ -357,7 +357,7 @@ def connect_record(session: Any) -> dict[str, Any]:
     facts = known() if callable(known) else None
     series = getattr(transport, "series", None)
     if isinstance(series, tuple) and series and isinstance(series[0], int):
-        major = series[0]  # unclamped: Odoo 22 says 22, where the facts say 19
+        major = series[0]  # unclamped: Odoo 22 says 22, where the compatibility rules use 20
     else:
         major = getattr(facts, "version", None)
     deployment = getattr(facts, "deployment", None)

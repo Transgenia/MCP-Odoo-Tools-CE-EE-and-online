@@ -59,7 +59,8 @@ def test_version_range_enforced() -> None:
     with pytest.raises(ValueError):
         build_optin_payload(odoo_version_major=9)
     with pytest.raises(ValueError):
-        build_optin_payload(odoo_version_major=20)
+        build_optin_payload(odoo_version_major=21)
+    assert build_optin_payload(odoo_version_major=20)["odoo_version_major"] == 20
 
 
 def test_transport_labels_allowlisted() -> None:

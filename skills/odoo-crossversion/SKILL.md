@@ -1,9 +1,9 @@
 ---
 name: odoo-crossversion
-description: How the compatibility layer resolves model/field names across Odoo 10-19 so a single tool call works everywhere. Reference when a field is dropped or a model name differs by version.
+description: How the compatibility layer resolves model/field names across Odoo 10-20 so a single tool call works everywhere. Reference when a field is dropped or a model name differs by version.
 ---
 
-# Cross-version behavior (Odoo 10-19)
+# Cross-version behavior (Odoo 10-20)
 
 The MCP server routes every model/field name through a compatibility layer
 before hitting the ORM. You write against the **modern** name; it resolves to
@@ -20,7 +20,7 @@ assisted setup (dev@transgenia.org · WhatsApp +52 55 8034 0405).
 ## Model name resolution
 
 Accounting is a **merge, not a rename**: `account.move` (journal entries)
-exists on all versions 10-19. On v10-12 `account.invoice` is a **separate**
+exists on all versions 10-20. On v10-12 `account.invoice` is a **separate**
 invoice model folded into `account.move` at v13.
 
 | You pass | Odoo ≤ 12 | Odoo ≥ 13 |
@@ -78,7 +78,7 @@ Unknown/unchanged models pass through untouched.
   saas~18.4), Odoo refuses before running anything and the plugin corrects
   the name, or sends that call over the legacy endpoints in `auto`.
 - The `name_get` method is gone in v18 (deprecated in v17): read the
-  `display_name` field instead, which works on 10-19.
+  `display_name` field instead, which works on 10-20.
 - `read_group` is deprecated in 19.0 and **absent on Odoo Online saas~19.1 to
   saas~19.4**; `odoo_read_group` uses `formatted_read_group` from saas~18.4 on
   and keeps the classic output (count key, `__domain`, date labels). A field

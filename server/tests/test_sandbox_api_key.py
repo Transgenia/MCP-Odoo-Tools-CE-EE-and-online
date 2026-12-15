@@ -9,7 +9,7 @@ option; 10.0-13.0 have no API keys and keep the password. These tests run the sc
 ``res.users.apikeys._generate``, parse what it prints, and drive ``sandbox up`` with a
 scripted Docker and Odoo: the key is created once, reused, replaced when Odoo no
 longer takes it, never printed or raised, and the sandbox falls back to the password
-when it cannot be made. The sandbox matrix workflow runs the real thing on 10.0-19.0.
+when it cannot be made. The sandbox matrix workflow runs the real thing on 10.0-20.0.
 """
 
 from __future__ import annotations
@@ -222,6 +222,9 @@ class Harness:
                  capsys: pytest.CaptureFixture[str]) -> None:
         self.dir = tmp_path / "sbx"
         self.capsys = capsys
+        # Python may launch the Windows ver command while looking up the host.
+        monkeypatch.setattr(dl.platform, "system", lambda: "Linux")
+        monkeypatch.setattr(dl.platform, "machine", lambda: "x86_64")
         self.odoo = FakeOdoo()
         self.keys: type[Keys14] = Keys18
         self.accept = True  # whether Odoo signs in with the keys the script makes
@@ -383,7 +386,7 @@ def test_the_command_text_follows_the_summary(harness: Harness) -> None:
     # /odoo-tools:deploy-local tells Claude which plugin field to fill from the summary.
     text = " ".join((ROOT / "commands" / "deploy-local.md").read_text(encoding="utf-8").split())
     assert "the summary's `plugin_credential` says which" in text
-    assert ("**Odoo 14.0 to 19.0**: **Odoo API key** = `ODOO_API_KEY` from the `.env`, and "
+    assert ("**Odoo 14.0 to 20.0**: **Odoo API key** = `ODOO_API_KEY` from the `.env`, and "
             "leave **Odoo password** empty") in text
     assert ("**Odoo 10.0 to 13.0**, which have no API keys: **Odoo password** = "
             "`ODOO_ADMIN_PASSWORD`, and leave **Odoo API key** empty") in text
@@ -469,3 +472,43 @@ def test_create_api_key_raises_without_any_secret(tmp_path: Path,
     assert message.startswith("Odoo's shell exited with code 2: odoo: error: <hidden>")
     for value in values:
         assert value not in message
+
+def test_odoo20_cli_creates_only_absent_database_and_keeps_password_off_argv(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    box = dl.Sandbox(tmp_path)
+    env = {"ODOO_DB": "testbox", "ODOO_ADMIN_PASSWORD": "fixture-value",
+           "ODOO_LANG": "fr_FR", "ODOO_DEMO": "0", "ODOO_ADMIN_LOGIN": "local"}
+    existing: list[str] = []
+    def list_dbs(*args: str, **kwargs: Any) -> subprocess.CompletedProcess[str]:
+        assert args[:3] == ("exec", "-T", "db")
+        return subprocess.CompletedProcess(args, 0, "\n".join(existing), "")
+    monkeypatch.setattr(box, "compose", list_dbs)
+    monkeypatch.setattr(box, "command", lambda *args: ["docker", *args])
+    def init(args: list[str], **kwargs: Any) -> subprocess.CompletedProcess[str]:
+        assert env["ODOO_ADMIN_PASSWORD"] not in " ".join(args)
+        assert "--force" not in args[-1]
+        assert json.loads(kwargs["input"]) == {"database": "testbox", "language": "fr_FR", "demo": False,
+                                                "login": "local", "password": "fixture-value"}
+        assert not existing
+        existing.append("testbox")
+        return subprocess.CompletedProcess(args, 0, "", "")
+    monkeypatch.setattr(dl.subprocess, "run", init)
+    box.prepare_database_cli(env, 40)
+    box.prepare_database_cli(env, 40)
+    assert existing == ["testbox"]
+
+
+def test_odoo20_sandbox_requests_an_explicit_rpc_key(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    box = dl.Sandbox(tmp_path)
+    env = box.prepare("20.0", None, None, None, None, "dockerhub")
+    def shell(db: str, script: str, timeout: float) -> subprocess.CompletedProcess[str]:
+        out, log, _made = run_in_shell(script, Keys18)
+        assert ("generate", {"scope": "rpc", "name": dl.API_KEY_NAME, "expiration_date": None}) in log
+        return subprocess.CompletedProcess([], 0, out, "")
+    monkeypatch.setattr(box, "odoo_shell", shell)
+    monkeypatch.setattr(dl, "key_uid", lambda *args: 2)
+    assert box.ensure_api_key(env, "http://localhost", 2, 30) is None
+    assert dl.read_env(box.env_file)["ODOO_API_KEY"]
