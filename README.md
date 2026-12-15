@@ -357,11 +357,12 @@ variable in its environment.
 
 ### Tools
 
-Odoo Tools provides 30 MCP tools. The default permission profile (`standard`) lists 27.
-`odoo_unlink`, `odoo_add_field` and `odoo_add_automation` need another profile
-(see [Permissions](#permissions)). With Read-only mode (`ODOO_READONLY=1`) the 10
-write tools are not listed, and calling one is refused before anything reaches
-Odoo.
+Odoo Tools provides 34 MCP tools. The default permission profile (`standard`) lists 30.
+`odoo_unlink`, `odoo_add_field` and `odoo_add_automation` need another profile, and
+`odoo_mailing_draft_write` needs profile `full` or a policy file entry that opens
+`mailing.mailing` (see [Permissions](#permissions)). With Read-only mode
+(`ODOO_READONLY=1`) the 11 write tools are not listed, and calling one is refused
+before anything reaches Odoo.
 
 | Group | Tools |
 |-------|-------|
@@ -371,6 +372,7 @@ Odoo.
 | Write | `odoo_create`, `odoo_write`, `odoo_unlink` (profiles `builder` and `full`), `odoo_execute`, `odoo_translate_set` |
 | Studio-style (write; profiles `builder` and `full`) | `odoo_add_field`, `odoo_add_automation` |
 | Private files | `odoo_attachment_preflight`, `odoo_attachment_upload_verified` |
+| Mass mailing (Odoo 13+) | read: `odoo_mailing_overview`, `odoo_mailing_trace_summary`, `odoo_mailing_audience_check`; write (profile `full`, or a policy entry for `mailing.mailing`): `odoo_mailing_draft_write` |
 | Odoo Online (useful on any Odoo) | read: `odoo_online_profile`, `odoo_api_catalog`, `odoo_access_check`, `odoo_record_documents`; write: `odoo_import_preview`, `odoo_import` |
 | Deprecated | `odoo_report`: returns an error without calling Odoo. It relied on the private method `_render_qweb_pdf`, which Odoo refuses over RPC on every version, so it never worked. Use `odoo_record_documents` for stored PDFs. Removed in 2.0.0 |
 
@@ -428,6 +430,52 @@ the document belongs to a single transaction.
 Both tools use Odoo's standard `ir.attachment` API. Neither OCA module is a
 dependency. Attaching evidence leaves reconciliation, journal entries and fiscal
 document processing to their respective workflows.
+
+### Mass mailing
+
+Four tools do the repetitive work of an Email Marketing campaign on the server and
+return short answers, so record dumps, HTML bodies and lists of recipient ids stay
+out of the conversation. They need Odoo 13 or later (`mailing.mailing`,
+`mailing.trace`).
+
+- `odoo_mailing_overview` lists mailings as one compact row each: state, recipient
+  model, `total`, sent and delivered, the ratios, dates, sender, mail server and
+  campaign. It never returns a body. Empty, false and zero values are left out
+  (`total` is kept), and `dropped_fields` names the fields the connected version
+  lacks.
+- `odoo_mailing_trace_summary` counts the traces of one mailing by `trace_status`
+  and by `failure_type`, grouped in the database, and reports
+  `outgoing_with_failure`: the traces that are still outgoing and carry a failure.
+  Reconcile a send with it, not with the state of the mailing. It needs
+  `trace_status` (Odoo 15+).
+- `odoo_mailing_audience_check` takes `model` (the recipient model the overview
+  shows) and 1 to 20 `mailing_ids`. For each mailing it returns `count` and, when
+  the model has the fields, `without_email`, `blacklisted` and `bounced`;
+  `overlaps` lists each pair of mailings that shares recipients, with the count
+  and a few sample ids. Use it to confirm that the language or level versions of
+  a campaign share no recipient. Each `mailing_domain` is read as a Python
+  literal and never evaluated; a domain with an expression, a mailing sent to
+  another model and an audience over 50,000 records are refused. `count` is what
+  the domain matches, before the blacklist, opt-out and A/B sampling that Odoo
+  applies when it sends. A mailing without a domain text gets `count` 0 and
+  `no_domain`, since Odoo sends such a mailing to nobody; `[]` is every record.
+- `odoo_mailing_draft_write` writes a mailing that is in state `draft`, given by
+  `mailing_id`, or duplicates one with `copy_from` and writes the new draft.
+  `body_html` is given once and stored in `body_arch` and `body_html` by the same
+  `write` (over RPC Odoo does not keep them equal). `subject` needs `name` in the
+  same call, because Odoo 19 renames the mailing and its UTM source otherwise. A
+  body that contains `{{` is refused: the body is rendered with QWeb, so use
+  `t-out`. `mailing_domain` must be a literal domain. The answer is a verification without the bodies: state, name, subject,
+  preview, `total`, the length and SHA-256 of both stored bodies,
+  `arch_equals_html` (compared after whitespace normalisation), the `t-if` and
+  `t-out` attributes sent and stored (a sanitizer that drops them shows there)
+  and `changed_fields`.
+
+No tool sends, schedules or tests a mailing, and none writes `state`,
+`schedule_date` or `schedule_type`: a person sends the campaign in Odoo. The draft
+writer changes `mailing.mailing`, which the outbound tier of the permission policy
+keeps read-only, so it is listed under profile `full` or when the policy file opens
+the model ([docs/policy.md](docs/policy.md#mass-mailings)).
 
 ### Transports
 

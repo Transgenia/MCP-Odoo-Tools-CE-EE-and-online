@@ -118,16 +118,16 @@ limits `call` to method lists.
 consent hides write tools. Hiding only over-approximates: a listed tool can
 still be refused for a given model, and a hidden tool called by name returns a
 tool error that says why (it is never an unknown tool). Read-only mode
-(`odoo_readonly`, `ODOO_READONLY=1`) hides the 10 write tools in every profile.
+(`odoo_readonly`, `ODOO_READONLY=1`) hides the 11 write tools in every profile.
 
 <!-- generated:hidden-tools -->
 | Profile | Tools not listed | Listed |
 |---|---|---|
-| `readonly` | `odoo_create`, `odoo_write`, `odoo_unlink`, `odoo_execute`, `odoo_translate_set`, `odoo_import_preview`, `odoo_import`, `odoo_add_field`, `odoo_add_automation`, `odoo_attachment_upload_verified` | 20 |
-| `standard` | `odoo_unlink`, `odoo_add_field`, `odoo_add_automation` | 27 |
-| `builder` | none | 30 |
-| `full` | none | 30 |
-| any profile with Read-only mode on | `odoo_create`, `odoo_write`, `odoo_unlink`, `odoo_execute`, `odoo_translate_set`, `odoo_import_preview`, `odoo_import`, `odoo_add_field`, `odoo_add_automation`, `odoo_attachment_upload_verified` | 20 |
+| `readonly` | `odoo_create`, `odoo_write`, `odoo_unlink`, `odoo_execute`, `odoo_translate_set`, `odoo_import_preview`, `odoo_import`, `odoo_add_field`, `odoo_add_automation`, `odoo_attachment_upload_verified`, `odoo_mailing_draft_write` | 23 |
+| `standard` | `odoo_unlink`, `odoo_add_field`, `odoo_add_automation`, `odoo_mailing_draft_write` | 30 |
+| `builder` | `odoo_mailing_draft_write` | 33 |
+| `full` | none | 34 |
+| any profile with Read-only mode on | `odoo_create`, `odoo_write`, `odoo_unlink`, `odoo_execute`, `odoo_translate_set`, `odoo_import_preview`, `odoo_import`, `odoo_add_field`, `odoo_add_automation`, `odoo_attachment_upload_verified`, `odoo_mailing_draft_write` | 23 |
 <!-- /generated:hidden-tools -->
 
 The server instructions gain one line that names the profile, its digest and
@@ -288,6 +288,32 @@ keyword arguments carry `subtype_xmlid` `"mail.mt_note"` (13+) or `subtype`
 `"mail.mt_note"` (10-12), there are no `partner_ids`, `message_type` is absent
 or `"comment"`, and no other positional argument is given. An internal note
 notifies nobody by e-mail.
+
+### Mass mailings
+
+`mailing.*` is in the `outbound` tier: every profile reads it, and outside `full`
+nothing changes it. The read tools `odoo_mailing_overview`,
+`odoo_mailing_trace_summary` and `odoo_mailing_audience_check` are therefore listed
+in every profile. `odoo_mailing_draft_write` declares read, write and create on
+`mailing.mailing`, so it is listed under `full`, or when an entry opens both
+operations:
+
+```json
+{"version": 1,
+ "models": {"mailing.mailing": {"create": true, "write": true,
+            "reason": "The agent prepares campaign drafts; a person sends them"}}}
+```
+
+The tool writes a mailing only while its state is `draft`, from a fixed list of
+fields that has no `state`, `schedule_date` or `schedule_type`. It declares no
+method call, so the guard refuses `action_send_mail`, `action_schedule` and every
+other method on `mailing.mailing` for it, in every profile. Opening `call` on the
+model for `odoo_execute` is a separate decision this entry does not make.
+
+The audience check searches the recipient model the agent names with the domain
+stored in each mailing, read as a literal and never evaluated. That search is a
+call like any other: a withheld field or a path into a closed model in a stored
+domain is refused.
 
 ### Context keys
 
@@ -654,7 +680,8 @@ as JSON. A team's policy repository can run it in CI.
 
 ```json
 "policy": {"profile": "standard", "file": null, "digest": "21524d1933f3", "readonly": false,
-           "hidden_tools": ["odoo_unlink", "odoo_add_field", "odoo_add_automation"],
+           "hidden_tools": ["odoo_unlink", "odoo_add_field", "odoo_add_automation",
+                            "odoo_mailing_draft_write"],
            "opened_sensitive": [], "released_fields": [], "warnings": [],
            "error": null, "error_code": null}
 ```
@@ -810,6 +837,10 @@ refuses any call that is neither declared nor an internal whose predicate holds.
 | `odoo_import` | no | create, write on the model asked for; the paths of the `fields` columns | none | yes / no / no |
 | `odoo_import_preview` | no | create, write on the model asked for; the paths of the `fields` columns | `base_import.import` create, execute_import, unlink | yes / no / no |
 | `odoo_list_models` | yes | read `ir.model` | none | no / no / no |
+| `odoo_mailing_audience_check` | yes | read on the model asked for; read `mailing.mailing` | none | no / no / no |
+| `odoo_mailing_draft_write` | no | read `mailing.mailing`; write `mailing.mailing`; create `mailing.mailing` | none | yes / yes / yes |
+| `odoo_mailing_overview` | yes | read `mailing.mailing` | none | no / no / no |
+| `odoo_mailing_trace_summary` | yes | read `mailing.trace` | none | no / no / no |
 | `odoo_module_info` | yes | read `ir.module.module` | none | no / no / no |
 | `odoo_online_profile` | yes | read `res.users`; read `res.company`; read `res.users.apikeys`; read `ir.module.module`; inspect `res.partner`; a refused section is reported, the tool still runs | none | no / no / no |
 | `odoo_read` | yes | read on the model asked for | none | no / no / no |

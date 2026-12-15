@@ -6,6 +6,39 @@ The format follows [Keep a Changelog](https://keepachangelog.com/) and
 
 ## [1.6.7] - Unreleased
 
+### Added
+
+- **Mass mailing tools (Odoo 13+).** Four tools do the repetitive work of an Email
+  Marketing campaign on the server and answer in a few lines, instead of record dumps,
+  HTML bodies and lists of recipient ids in the conversation. The server now has 34
+  tools; `standard` lists 30.
+  - `odoo_mailing_overview` (read-only): one compact row per mailing, with state,
+    recipient model, `total`, statistics, dates, sender, mail server and campaign. Never
+    a body. It asks only for the fields the connected version has and names the others
+    in `dropped_fields`.
+  - `odoo_mailing_trace_summary` (read-only): the traces of one mailing counted by
+    `trace_status` and `failure_type` in the database, plus `outgoing_with_failure`.
+    It needs `trace_status` (Odoo 15+) and says so on 13 and 14.
+  - `odoo_mailing_audience_check` (read-only): for 1 to 20 mailings on one recipient
+    model, the audience size, the contacts without e-mail, blacklisted or bounced, and
+    the recipients two mailings share (count and a few sample ids). Each
+    `mailing_domain` is read as a literal and never evaluated; a mailing without a
+    domain text is reported with `no_domain` and no recipient, as Odoo sends it to
+    nobody; an audience over 50,000 records is refused.
+  - `odoo_mailing_draft_write` (write): writes a mailing in state `draft`, or duplicates
+    one with `copy_from` and writes the copy. One `body_html` is stored in `body_arch`
+    and `body_html` by the same `write`; `subject` needs `name` in the same call; a body
+    with `{{` is refused, since the body is QWeb. It returns a verification without the
+    bodies (lengths, SHA-256, `arch_equals_html`, `t-if` and `t-out` counts,
+    `changed_fields`). It never sends, schedules or tests a mailing and never writes
+    `state`, `schedule_date` or `schedule_type`.
+
+  `mailing.*` stays in the outbound tier: the draft writer is listed under profile `full`
+  or when the policy file opens `create` and `write` on `mailing.mailing`
+  ([docs/policy.md](docs/policy.md#mass-mailings)); `standard` and `builder` do not list
+  it. The version boundaries (13 and 15) come from the public Odoo source and were not
+  checked on a live Odoo.
+
 ### Fixed
 
 - `odoo_version` distinguishes the observed server major/minor from the compatibility rules in use.

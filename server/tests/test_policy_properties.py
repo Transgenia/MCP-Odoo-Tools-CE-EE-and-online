@@ -702,6 +702,16 @@ def _marked_arguments(rng: random.Random, tool: Any) -> dict[str, Any]:
         arguments["relation"] = name or "res.country"
     if "field_type" in props:
         arguments["field_type"] = "char"
+    # the mass mailing tools: record ids, and markers where their texts go
+    if "copy_from" in props:  # the draft writer takes exactly one of the two
+        arguments[rng.choice(["mailing_id", "copy_from"])] = rng.randint(1, 9)
+    elif "mailing_id" in props:
+        arguments["mailing_id"] = rng.randint(1, 9)
+    if "mailing_ids" in props:
+        arguments["mailing_ids"] = [rng.randint(1, 9)]
+    for key in ("subject", "preview", "body_html", "email_from", "reply_to"):
+        if key in props:
+            arguments[key] = marker
     return arguments
 
 
@@ -737,7 +747,9 @@ def test_l_no_value_of_a_call_leaks_into_a_refusal_the_log_or_the_audit(
                 refused_by["B" if "stopped before" in text else "A"] += 1
                 assert not any(probe in text for probe in LEAK_PROBES), (tool.name, text)
     assert not any(probe in caplog.text for probe in LEAK_PROBES), caplog.text[-2000:]
-    assert refused_by["A"] > 800 and refused_by["B"] > 500, refused_by
+    # Floors a little under what this seed gives (800 and 514 with the 34 tools; 841 and
+    # 518 with the 30 before the mass mailing tools, whose reads no profile refuses).
+    assert refused_by["A"] > 760 and refused_by["B"] > 500, refused_by
     (path,) = tmp_path.glob("odoo-tools-audit-*.jsonl")
     written = path.read_text(encoding="utf-8")
     assert not any(probe in written for probe in LEAK_PROBES)

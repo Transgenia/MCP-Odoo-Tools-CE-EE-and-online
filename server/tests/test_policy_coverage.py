@@ -97,11 +97,21 @@ def _seen(fake: FakeOdoo) -> list[tuple[str, str]]:
 
 # --- 6. a lying mapping ---------------------------------------------------------------------
 
+def _reads_only(name: str) -> Access:
+    """The mapping of a tool that declared reads only: of the model the agent names or,
+    for a tool that names its models itself (odoo_mailing_draft_write), of those models."""
+    tool = registry.get(name)
+    if "model" in tool.input_schema["properties"]:
+        return Access(arg_ops=("read",))
+    assert tool.access is not None and tool.access.fixed
+    return Access(fixed=tuple(dict.fromkeys(("read", model) for _op, model in tool.access.fixed)))
+
+
 @pytest.mark.parametrize("name", sorted(WRITE_TOOLS))
 def test_a_lying_mapping_is_stopped_by_the_envelope(fake: FakeOdoo,
                                                     monkeypatch: pytest.MonkeyPatch,
                                                     name: str) -> None:
-    monkeypatch.setattr(registry.get(name), "access", Access(arg_ops=("read",)))
+    monkeypatch.setattr(registry.get(name), "access", _reads_only(name))
     srv = _server(fake, policy_profile="full")
     error, text = call(srv, name, **GOLDEN[name][0])
     assert error is True

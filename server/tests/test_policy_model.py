@@ -4,7 +4,7 @@
 
 The policy core is pure (no session, no Odoo), so every case here is a direct
 ``Policy.decide`` call. The tool table at the end mirrors the permission mapping
-the server will declare for its 30 tools, to check what ``tools/list`` hides.
+the server will declare for its 34 tools, to check what ``tools/list`` hides.
 """
 
 from __future__ import annotations
@@ -594,11 +594,18 @@ TOOLS = [
     Tool("odoo_add_automation", W, Access(arg_ops=("schema",), fixed=(
         ("create", "base.automation"), ("create", "ir.actions.server")))),
     Tool("odoo_execute", W, Access(dynamic=lambda args: [])),
+    Tool("odoo_mailing_overview", R, Access(fixed=(("read", "mailing.mailing"),))),
+    Tool("odoo_mailing_trace_summary", R, Access(fixed=(("read", "mailing.trace"),))),
+    Tool("odoo_mailing_audience_check", R, Access(arg_ops=("read",),
+                                                 fixed=(("read", "mailing.mailing"),))),
+    Tool("odoo_mailing_draft_write", W, Access(fixed=(
+        ("read", "mailing.mailing"), ("write", "mailing.mailing"),
+        ("create", "mailing.mailing")))),
 ]
 TOOL = {tool.name: tool for tool in TOOLS}
 WRITE_TOOLS = {"odoo_attachment_upload_verified", "odoo_create", "odoo_write", "odoo_unlink", "odoo_translate_set",
                "odoo_import_preview", "odoo_import", "odoo_add_field", "odoo_add_automation",
-               "odoo_execute"}
+               "odoo_execute", "odoo_mailing_draft_write"}
 
 
 def hidden(p: Policy) -> set[str]:
@@ -608,19 +615,21 @@ def hidden(p: Policy) -> set[str]:
 def test_the_tool_table_matches_the_registry() -> None:
     real = {tool.name: tool.read_only for tool in registry.all()}
     assert {tool.name: tool.read_only for tool in TOOLS} == real
-    assert len(real) == 30 and {name for name, ro in real.items() if not ro} == WRITE_TOOLS
+    assert len(real) == 34 and {name for name, ro in real.items() if not ro} == WRITE_TOOLS
 
 
 @pytest.mark.parametrize(("profile", "expected"), [
     ("readonly", WRITE_TOOLS),
-    ("standard", {"odoo_unlink", "odoo_add_field", "odoo_add_automation"}),
-    ("builder", set()),
+    # the draft writer changes mailing.mailing, which the outbound tier keeps read-only
+    ("standard", {"odoo_unlink", "odoo_add_field", "odoo_add_automation",
+                  "odoo_mailing_draft_write"}),
+    ("builder", {"odoo_mailing_draft_write"}),
     ("full", set()),
 ])
 def test_hidden_tools_per_profile(profile: str, expected: set[str]) -> None:
     assert hidden(Policy(profile_name=profile)) == expected
-    assert len(TOOLS) - len(expected) == {"readonly": 20, "standard": 27, "builder": 30,
-                                          "full": 30}[profile]
+    assert len(TOOLS) - len(expected) == {"readonly": 23, "standard": 30, "builder": 33,
+                                          "full": 34}[profile]
 
 
 @pytest.mark.parametrize("profile", list(PROFILES))
@@ -675,7 +684,8 @@ def test_describe_is_the_odoo_version_policy_block() -> None:
                           "error_code"}
     assert block["profile"] == "standard" and block["file"] == "/etc/odoo-tools/policy.json"
     assert len(block["digest"]) == 12 and block["error"] is None and block["readonly"] is False
-    assert set(block["hidden_tools"]) == {"odoo_unlink", "odoo_add_field", "odoo_add_automation"}
+    assert set(block["hidden_tools"]) == {"odoo_unlink", "odoo_add_field", "odoo_add_automation",
+                                          "odoo_mailing_draft_write"}
     assert block["opened_sensitive"] == [
         {"model": "res.partner.bank", "ops": ["create", "write"], "tier": "security",
          "reason": "Ticket 4312: supplier onboarding", "expires": "2026-11-15"},

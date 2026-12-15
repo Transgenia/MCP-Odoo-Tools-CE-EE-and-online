@@ -130,8 +130,9 @@ def test_an_empty_file_argument_checks_the_profile_alone() -> None:
     assert code == 0
     assert out.splitlines()[0] == "policy file: none (the profile alone)"
     assert "explain: res.partner write: REFUSED (profile:readonly)" in out
-    hidden, = [line for line in out.splitlines() if line.startswith("hidden tools (10):")]
-    assert "odoo_attachment_upload_verified" in hidden.split(": ", 1)[1].split(", ")
+    hidden, = [line for line in out.splitlines() if line.startswith("hidden tools (11):")]
+    names = hidden.split(": ", 1)[1].split(", ")
+    assert "odoo_attachment_upload_verified" in names and "odoo_mailing_draft_write" in names
 
 
 def test_a_relative_path_is_checked_from_the_current_folder(

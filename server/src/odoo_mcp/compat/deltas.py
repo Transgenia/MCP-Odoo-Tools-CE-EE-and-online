@@ -180,6 +180,21 @@ CAPABILITIES: tuple[Capability, ...] = (
         since=16,
         note="Native translation write API; older versions need per-lang context writes",
     ),
+    # Best-effort boundaries (public Odoo source, not confirmed live): 13.0 renamed
+    # mail.mass_mailing to mailing.mailing and mail.mail.statistics to mailing.trace,
+    # and 15.0 replaced the trace's ``state`` with ``trace_status``.
+    Capability(
+        "mass_mailing_models",
+        since=13,
+        note="the mass mailing tools need mailing.mailing and mailing.trace (Odoo 13+); on "
+        "10 to 12 use the generic tools on mail.mass_mailing and mail.mail.statistics",
+    ),
+    Capability(
+        "mailing_trace_status",
+        since=15,
+        note="mailing.trace has trace_status from Odoo 15; on 13 and 14 group its 'state' "
+        "field with odoo_read_group",
+    ),
 )
 
 # --- Edition-only models (heuristic; runtime probe is authoritative) ---------

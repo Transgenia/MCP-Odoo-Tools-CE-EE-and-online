@@ -198,8 +198,9 @@ def test_the_policy_block_matches_the_offline_check(smoke: Any, profile: str) ->
     checks = smoke.check_policy_block(version, profile, offline)
     assert checks.problems == []
     assert f"policy.profile = '{profile}'" in checks.checked
-    expected_hidden = [] if profile == "builder" else ["odoo_unlink", "odoo_add_field",
-                                                       "odoo_add_automation"]
+    # the draft writer changes mailing.mailing, which the outbound tier seals in both
+    expected_hidden = ["odoo_mailing_draft_write"] if profile == "builder" else [
+        "odoo_unlink", "odoo_add_field", "odoo_add_automation", "odoo_mailing_draft_write"]
     assert offline["hidden_tools"] == expected_hidden
     other = smoke.check_policy_block({"policy": {**version["policy"], "digest": "0" * 12}},
                                      profile, offline)

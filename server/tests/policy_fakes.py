@@ -112,6 +112,22 @@ FIELDS: dict[str, dict[str, dict[str, str]]] = {
                         "trigger": {"type": "selection"},
                         "action_server_id": m2o("ir.actions.server")},
     "hr.employee": {"name": CHAR, "private_email": CHAR, "work_email": CHAR},
+    # Mass mailing, as Odoo 15 and later name the fields (the marketing tools).
+    "mailing.mailing": {
+        "name": CHAR, "subject": CHAR, "preview": CHAR, "state": {"type": "selection"},
+        "mailing_model_real": CHAR, "mailing_domain": CHAR, "total": {"type": "integer"},
+        "sent": {"type": "integer"}, "delivered": {"type": "integer"},
+        "opened_ratio": {"type": "float"}, "clicks_ratio": {"type": "float"},
+        "replied_ratio": {"type": "float"}, "bounced_ratio": {"type": "float"},
+        "sent_date": {"type": "datetime"}, "schedule_date": {"type": "datetime"},
+        "schedule_type": {"type": "selection"}, "email_from": CHAR, "reply_to": CHAR,
+        "mail_server_id": m2o("ir.mail_server"), "campaign_id": m2o("utm.campaign"),
+        "body_arch": {"type": "html"}, "body_html": {"type": "html"},
+    },
+    "mailing.trace": {"mass_mailing_id": m2o("mailing.mailing"), "email": CHAR,
+                      "trace_status": {"type": "selection"},
+                      "failure_type": {"type": "selection"}},
+    "utm.campaign": {"name": CHAR},
 }
 
 # Rows the guard's pre-reads and the tools' reads find, by model and id.

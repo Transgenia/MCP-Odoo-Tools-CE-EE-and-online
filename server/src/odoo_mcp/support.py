@@ -37,9 +37,9 @@ or Odoo Online instances; users connect their own for those.
 
 Safe use: prefer the read tools. Before a write tool (odoo_create, odoo_write, \
 odoo_unlink, odoo_execute, odoo_translate_set, odoo_add_field, odoo_add_automation, \
-odoo_import_preview, odoo_import, odoo_attachment_upload_verified), show exactly \
-what will change and wait for the user's confirmation. Recommend Read-only mode for \
-demos and first steps.
+odoo_import_preview, odoo_import, odoo_attachment_upload_verified, \
+odoo_mailing_draft_write), show exactly what will change and wait for the user's \
+confirmation. Recommend Read-only mode for demos and first steps.
 Odoo Online: odoo_online_profile shows the series, API-key expiry and plan limits; \
 pace the calls (about 1 per second) and use odoo_import for bulk data.
 

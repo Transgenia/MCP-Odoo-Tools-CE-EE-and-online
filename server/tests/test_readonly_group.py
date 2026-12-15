@@ -39,7 +39,7 @@ def test_readonly_hides_the_write_tools_and_keeps_the_message(profile: str) -> N
     # the permission profile; calling one by name still gives the same message.
     server = McpServer(Settings(readonly=True, policy_profile=profile))
     listed = {t["name"] for t in server.list_tools()["tools"]}
-    assert len(WRITE_TOOLS) == 10 and not listed & WRITE_TOOLS
+    assert len(WRITE_TOOLS) == 11 and not listed & WRITE_TOOLS
     assert listed == {t.name for t in registry.all() if t.read_only}
     for name in sorted(WRITE_TOOLS):
         result = server.call_tool({"name": name, "arguments": {}})

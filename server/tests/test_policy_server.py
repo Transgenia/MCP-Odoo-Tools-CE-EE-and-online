@@ -48,7 +48,9 @@ SEP = " \u2014 "  # CompatError joins a message and its remedy with it
 A = "Nothing was sent to Odoo."
 NO_WORKAROUND = "do not use another tool to do the same thing."
 KEY = "K3Y-POLICY-DO-NOT-LEAK-0123456789abcdef"
-STANDARD_HIDDEN = ["odoo_unlink", "odoo_add_field", "odoo_add_automation"]
+STANDARD_HIDDEN = ["odoo_unlink", "odoo_add_field", "odoo_add_automation",
+                   "odoo_mailing_draft_write"]
+BUILDER_HIDDEN = {"odoo_mailing_draft_write"}  # the outbound tier, sealed in builder too
 WRITE_TOOLS = {t.name for t in registry.all() if not t.read_only}
 
 
@@ -130,12 +132,12 @@ def write_policy(tmp_path: Path, document: Any) -> str:
 # --- tools/list per profile ---------------------------------------------------------
 
 @pytest.mark.parametrize(("settings", "count", "hidden"), [
-    ({"policy_profile": "readonly"}, 20, WRITE_TOOLS),
-    ({"policy_profile": "standard"}, 27, set(STANDARD_HIDDEN)),
-    ({}, 27, set(STANDARD_HIDDEN)),
-    ({"policy_profile": "builder"}, 30, set()),
-    ({"policy_profile": "full"}, 30, set()),
-    ({"policy_profile": "full", "readonly": True}, 20, WRITE_TOOLS),
+    ({"policy_profile": "readonly"}, 23, WRITE_TOOLS),
+    ({"policy_profile": "standard"}, 30, set(STANDARD_HIDDEN)),
+    ({}, 30, set(STANDARD_HIDDEN)),
+    ({"policy_profile": "builder"}, 33, BUILDER_HIDDEN),
+    ({"policy_profile": "full"}, 34, set()),
+    ({"policy_profile": "full", "readonly": True}, 23, WRITE_TOOLS),
 ])
 def test_tools_list_per_profile(settings: dict[str, Any], count: int, hidden: set[str]) -> None:
     names = listed(server(**settings))
@@ -149,7 +151,7 @@ def test_the_server_reads_the_policy_once_or_takes_the_one_it_is_given() -> None
         profile_name="builder").digest
     given = Policy(profile_name="readonly")
     injected = McpServer(Settings(), manager=Manager(), policy=given)  # type: ignore[arg-type]
-    assert injected.policy is given and len(listed(injected)) == 20
+    assert injected.policy is given and len(listed(injected)) == 23
 
 
 @pytest.mark.parametrize("profile", sorted(PROFILES))
@@ -528,7 +530,7 @@ def test_the_instructions_line(profile: str, readonly: bool) -> None:
     hidden = [t.name for t in registry.all() if not srv.policy.tool_visible(t)]
     if not hidden:
         assert "Not listed" not in line
-    elif len(hidden) <= 3:
+    elif len(hidden) <= 4:  # the four names 'standard' hides still fit the line
         assert f"Not listed because the policy forbids them: {', '.join(hidden)}." in line
     else:
         assert f"Not listed because the policy forbids them: {len(hidden)} tools" in line
@@ -541,9 +543,9 @@ def test_the_instructions_line_of_the_default_profile() -> None:
     assert line == (
         f"Permission policy for this connection: profile 'standard' ({srv.policy.digest}). Not "
         "listed because the policy forbids them: odoo_unlink, odoo_add_field, "
-        "odoo_add_automation. A refusal that names the permission policy is final: tell the "
-        "user, who can change it in the plugin options; never try another tool or the shell to "
-        "get the same result.")
+        "odoo_add_automation, odoo_mailing_draft_write. A refusal that names the permission "
+        "policy is final: tell the user, who can change it in the plugin options; never try "
+        "another tool or the shell to get the same result.")
 
 
 def test_the_instructions_line_names_a_policy_file(tmp_path: Path) -> None:
@@ -574,7 +576,7 @@ def test_the_annotations_state_destructive_hint_for_every_write_tool() -> None:
         "odoo_create": False, "odoo_write": True, "odoo_unlink": True, "odoo_execute": True,
         "odoo_translate_set": True, "odoo_import_preview": False, "odoo_import": True,
         "odoo_add_field": False, "odoo_add_automation": True,
-        "odoo_attachment_upload_verified": False}
+        "odoo_attachment_upload_verified": False, "odoo_mailing_draft_write": True}
     assert all(set(hints) == {"readOnlyHint"} for hints in tools.values() if hints["readOnlyHint"])
 
 
