@@ -113,7 +113,7 @@ def test_tools_list_exposes_every_registered_tool() -> None:
 
 
 STANDARD_HIDDEN = {"odoo_unlink", "odoo_add_field", "odoo_add_automation"}
-WRITE_TOOLS = {"odoo_create", "odoo_write", "odoo_unlink", "odoo_translate_set",
+WRITE_TOOLS = {"odoo_attachment_upload_verified", "odoo_create", "odoo_write", "odoo_unlink", "odoo_translate_set",
                "odoo_import_preview", "odoo_import", "odoo_add_field", "odoo_add_automation",
                "odoo_execute"}
 
@@ -255,10 +255,10 @@ def test_entry_point_runs_on_the_standard_library_alone() -> None:
     by_id = {r["id"]: r for r in replies}
     assert by_id[1]["result"]["protocolVersion"] == "2025-03-26"
     assert "profile 'standard'" in by_id[1]["result"]["instructions"]
-    # the default profile "standard" lists 25 of the 28 tools
+    # the default profile "standard" lists 27 of the 30 tools
     listed = {t["name"] for t in by_id[2]["result"]["tools"]}
-    assert len(registry.all()) == 28
-    assert listed == {t.name for t in registry.all()} - STANDARD_HIDDEN and len(listed) == 25
+    assert len(registry.all()) == 30
+    assert listed == {t.name for t in registry.all()} - STANDARD_HIDDEN and len(listed) == 27
     assert by_id[3]["result"]["isError"] is True  # no model: refused before any session
     # a hidden tool called by name explains itself instead of "unknown tool"
     assert by_id[4]["result"]["isError"] is True

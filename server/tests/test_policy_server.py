@@ -130,12 +130,12 @@ def write_policy(tmp_path: Path, document: Any) -> str:
 # --- tools/list per profile ---------------------------------------------------------
 
 @pytest.mark.parametrize(("settings", "count", "hidden"), [
-    ({"policy_profile": "readonly"}, 19, WRITE_TOOLS),
-    ({"policy_profile": "standard"}, 25, set(STANDARD_HIDDEN)),
-    ({}, 25, set(STANDARD_HIDDEN)),
-    ({"policy_profile": "builder"}, 28, set()),
-    ({"policy_profile": "full"}, 28, set()),
-    ({"policy_profile": "full", "readonly": True}, 19, WRITE_TOOLS),
+    ({"policy_profile": "readonly"}, 20, WRITE_TOOLS),
+    ({"policy_profile": "standard"}, 27, set(STANDARD_HIDDEN)),
+    ({}, 27, set(STANDARD_HIDDEN)),
+    ({"policy_profile": "builder"}, 30, set()),
+    ({"policy_profile": "full"}, 30, set()),
+    ({"policy_profile": "full", "readonly": True}, 20, WRITE_TOOLS),
 ])
 def test_tools_list_per_profile(settings: dict[str, Any], count: int, hidden: set[str]) -> None:
     names = listed(server(**settings))
@@ -149,7 +149,7 @@ def test_the_server_reads_the_policy_once_or_takes_the_one_it_is_given() -> None
         profile_name="builder").digest
     given = Policy(profile_name="readonly")
     injected = McpServer(Settings(), manager=Manager(), policy=given)  # type: ignore[arg-type]
-    assert injected.policy is given and len(listed(injected)) == 19
+    assert injected.policy is given and len(listed(injected)) == 20
 
 
 @pytest.mark.parametrize("profile", sorted(PROFILES))
@@ -573,7 +573,8 @@ def test_the_annotations_state_destructive_hint_for_every_write_tool() -> None:
             if not hints["readOnlyHint"]} == {
         "odoo_create": False, "odoo_write": True, "odoo_unlink": True, "odoo_execute": True,
         "odoo_translate_set": True, "odoo_import_preview": False, "odoo_import": True,
-        "odoo_add_field": False, "odoo_add_automation": True}
+        "odoo_add_field": False, "odoo_add_automation": True,
+        "odoo_attachment_upload_verified": False}
     assert all(set(hints) == {"readOnlyHint"} for hints in tools.values() if hints["readOnlyHint"])
 
 

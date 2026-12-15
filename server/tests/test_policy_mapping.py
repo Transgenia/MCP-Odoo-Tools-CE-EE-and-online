@@ -71,6 +71,13 @@ GOLDEN: dict[str, tuple[dict[str, Any], list[str]]] = {
                             "lang": "es_MX"}, ["read:product.template"]),
     "odoo_api_catalog": ({"model": "res.partner"}, ["inspect:res.partner"]),
     "odoo_access_check": ({"model": "sale.order"}, ["inspect:sale.order"]),
+    "odoo_attachment_preflight": ({"model": "res.partner", "res_id": 3, "filename": "a.txt",
+                                   "content_base64": "YQ=="},
+                                  ["read:res.partner", "read:ir.attachment"]),
+    "odoo_attachment_upload_verified": (
+        {"model": "res.partner", "res_id": 3, "filename": "a.txt", "content_base64": "YQ==",
+         "sha256": "ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb"},
+        ["read:res.partner", "write:res.partner", "read:ir.attachment", "create:ir.attachment"]),
     "odoo_record_documents": ({"model": "account.move", "res_id": 7},
                               ["read:account.move", "read:ir.attachment"]),
     "odoo_online_profile": ({}, ["read:res.users", "read:res.company", "read:res.users.apikeys",
@@ -100,11 +107,11 @@ GOLDEN: dict[str, tuple[dict[str, Any], list[str]]] = {
                      ["call:sale.order:action_confirm"]),
 }
 
-WRITE_TOOLS = {"odoo_create", "odoo_write", "odoo_unlink", "odoo_translate_set",
+WRITE_TOOLS = {"odoo_attachment_upload_verified", "odoo_create", "odoo_write", "odoo_unlink", "odoo_translate_set",
                "odoo_import_preview", "odoo_import", "odoo_add_field", "odoo_add_automation",
                "odoo_execute"}
 # Design 6.7: which write tools may overwrite or delete.
-DESTRUCTIVE = {"odoo_write": True, "odoo_unlink": True, "odoo_execute": True,
+DESTRUCTIVE = {"odoo_attachment_upload_verified": False, "odoo_write": True, "odoo_unlink": True, "odoo_execute": True,
                "odoo_import": True, "odoo_translate_set": True, "odoo_add_automation": True,
                "odoo_create": False, "odoo_add_field": False, "odoo_import_preview": False}
 
@@ -163,7 +170,7 @@ def test_a_tool_placed_by_hand_without_a_mapping_is_hidden_and_refused(
 # --- 2. the golden table ---------------------------------------------------------------
 
 def test_the_golden_table_has_one_row_per_tool() -> None:
-    assert len(TOOLS) == 28
+    assert len(TOOLS) == 30
     assert set(GOLDEN) == {tool.name for tool in TOOLS}
 
 
@@ -260,6 +267,7 @@ def test_every_argument_of_every_tool_is_classified() -> None:
     not_fields = {
         "model", "ids", "id", "limit", "offset", "lazy", "lang", "value", "like",
         "attributes", "name", "method", "args", "kwargs", "operations", "res_id",
+        "filename", "content_base64", "sha256",
         "attachment_id", "include_content", "max_bytes", "rows", "label", "field_type",
         "relation", "selection", "required", "help", "code", "trigger", "report_name",
         # field names of other models in a schema change, not data a call reads
@@ -272,12 +280,12 @@ def test_every_argument_of_every_tool_is_classified() -> None:
 
 
 @pytest.mark.parametrize(("profile", "listed"), [
-    ("readonly", 19), ("standard", 25), ("builder", 28), ("full", 28)])
+    ("readonly", 20), ("standard", 27), ("builder", 30), ("full", 30)])
 def test_the_real_mappings_list_what_the_design_says(profile: str, listed: int) -> None:
     p = Policy(profile_name=profile)
     assert sum(p.tool_visible(tool) for tool in TOOLS) == listed
     assert sum(Policy(profile_name=profile, readonly=True).tool_visible(tool)
-               for tool in TOOLS) == 19
+               for tool in TOOLS) == 20
 
 
 # --- 4. the AST scan: every model a handler reaches is declared -------------------------

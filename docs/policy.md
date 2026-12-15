@@ -118,16 +118,16 @@ limits `call` to method lists.
 consent hides write tools. Hiding only over-approximates: a listed tool can
 still be refused for a given model, and a hidden tool called by name returns a
 tool error that says why (it is never an unknown tool). Read-only mode
-(`odoo_readonly`, `ODOO_READONLY=1`) hides the 9 write tools in every profile.
+(`odoo_readonly`, `ODOO_READONLY=1`) hides the 10 write tools in every profile.
 
 <!-- generated:hidden-tools -->
 | Profile | Tools not listed | Listed |
 |---|---|---|
-| `readonly` | `odoo_create`, `odoo_write`, `odoo_unlink`, `odoo_execute`, `odoo_translate_set`, `odoo_import_preview`, `odoo_import`, `odoo_add_field`, `odoo_add_automation` | 19 |
-| `standard` | `odoo_unlink`, `odoo_add_field`, `odoo_add_automation` | 25 |
-| `builder` | none | 28 |
-| `full` | none | 28 |
-| any profile with Read-only mode on | `odoo_create`, `odoo_write`, `odoo_unlink`, `odoo_execute`, `odoo_translate_set`, `odoo_import_preview`, `odoo_import`, `odoo_add_field`, `odoo_add_automation` | 19 |
+| `readonly` | `odoo_create`, `odoo_write`, `odoo_unlink`, `odoo_execute`, `odoo_translate_set`, `odoo_import_preview`, `odoo_import`, `odoo_add_field`, `odoo_add_automation`, `odoo_attachment_upload_verified` | 20 |
+| `standard` | `odoo_unlink`, `odoo_add_field`, `odoo_add_automation` | 27 |
+| `builder` | none | 30 |
+| `full` | none | 30 |
+| any profile with Read-only mode on | `odoo_create`, `odoo_write`, `odoo_unlink`, `odoo_execute`, `odoo_translate_set`, `odoo_import_preview`, `odoo_import`, `odoo_add_field`, `odoo_add_automation`, `odoo_attachment_upload_verified` | 20 |
 <!-- /generated:hidden-tools -->
 
 The server instructions gain one line that names the profile, its digest and
@@ -253,6 +253,13 @@ door. A generic call on `ir.attachment` must name its parent:
 Field attachments stay readable through their parent model (`odoo_read` of
 `product.template` `image_1920`), and `odoo_record_documents` keeps working
 through its own pinned internal calls.
+
+`odoo_attachment_preflight` checks a proposed file without writing to Odoo.
+`odoo_attachment_upload_verified` requires read and write on its parent,
+plus read and create on `ir.attachment`. It sets `public` and `res_field` to
+false, checks for collisions on that parent, and verifies the binary after
+creation. The two tools never return the binary. They make no change to the
+parent record or to existing attachments.
 
 ### Identity (a user's contact e-mail)
 
@@ -792,6 +799,8 @@ refuses any call that is neither declared nor an internal whose predicate holds.
 | `odoo_add_automation` | no | schema on the model asked for; create `base.automation`; create `ir.actions.server` | `$automation` create, fields_get; `ir.model` search; `ir.actions.server` create, unlink | yes / yes / no |
 | `odoo_add_field` | no | schema on the model asked for; inspect on the model in `relation`, when given | `ir.model` search; `ir.model.fields` create | yes / yes / no |
 | `odoo_api_catalog` | yes | inspect on the model asked for | none | no / no / no |
+| `odoo_attachment_preflight` | yes | read on the model asked for; read `ir.attachment` | `ir.attachment` check_access_rights, has_access | no / no / no |
+| `odoo_attachment_upload_verified` | no | read, write on the model asked for; read `ir.attachment`; create `ir.attachment` | `ir.attachment` check_access_rights, has_access | yes / no / no |
 | `odoo_connections` | yes | no model | none | no / no / no |
 | `odoo_create` | no | create on the model asked for | none | yes / no / no |
 | `odoo_execute` | no | call of the method asked for, plus its class (for example unlink) | none | yes / no / no |

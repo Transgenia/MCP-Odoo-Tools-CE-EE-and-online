@@ -351,9 +351,9 @@ variable in its environment.
 
 ### Tools
 
-28 MCP tools; with the default permission profile (`standard`) 25 are listed:
+Odoo Tools provides 30 MCP tools. The default permission profile (`standard`) lists 27.
 `odoo_unlink`, `odoo_add_field` and `odoo_add_automation` need another profile
-(see [Permissions](#permissions)). With Read-only mode (`ODOO_READONLY=1`) the 9
+(see [Permissions](#permissions)). With Read-only mode (`ODOO_READONLY=1`) the 10
 write tools are not listed, and calling one is refused before anything reaches
 Odoo.
 
@@ -364,6 +364,7 @@ Odoo.
 | Export | `odoo_export_records_json`, `odoo_export_records_csv` |
 | Write | `odoo_create`, `odoo_write`, `odoo_unlink` (profiles `builder` and `full`), `odoo_execute`, `odoo_translate_set` |
 | Studio-style (write; profiles `builder` and `full`) | `odoo_add_field`, `odoo_add_automation` |
+| Private files | `odoo_attachment_preflight`, `odoo_attachment_upload_verified` |
 | Odoo Online (useful on any Odoo) | read: `odoo_online_profile`, `odoo_api_catalog`, `odoo_access_check`, `odoo_record_documents`; write: `odoo_import_preview`, `odoo_import` |
 | Deprecated | `odoo_report`: returns an error without calling Odoo. It relied on the private method `_render_qweb_pdf`, which Odoo refuses over RPC on every version, so it never worked. Use `odoo_record_documents` for stored PDFs. Removed in 2.0.0 |
 
@@ -386,6 +387,41 @@ the preview does not import, and the agent asks before `odoo_import`. Odoo's
 XML-RPC cannot return the empty values an import result carries, so a session
 on XML-RPC refuses them instead of risking a saved import reported as an error.
 On Odoo Online, pace bulk work (about 1 call per second, no parallel calls).
+
+### Private attachments
+
+Use `odoo_attachment_preflight` with `model`, `res_id`, a plain `filename` and
+`content_base64` (one non-empty file up to 5 MiB). The read-only check reports
+the SHA-256, size, MIME type inferred from the requested name, permissions and
+any verified duplicate on the record. Treat file contents as sensitive input.
+Use only approved files and clients. No local path is accepted.
+
+After approval, call `odoo_attachment_upload_verified` with the same values and
+`sha256` from the original bytes. The tool rechecks access, creates a private
+binary and verifies the stored bytes. It reuses an identical file on that
+record, and rejects a name collision or multiple matches. The check and create
+are separate RPC calls. Do not run concurrent uploads on the same record.
+If verification fails or the outcome is unknown, inspect the record with
+`odoo_record_documents` before trying again.
+
+Uploads require JSON-RPC or JSON-2. Preflight reports when XML-RPC is active,
+because that client may automatically resend a request after a lost response.
+On Odoo 10–17, write access checks are model-level and Odoo enforces record rules
+during creation. Odoo 18+ can also check access on the specific parent record.
+
+#### Odoo Community and OCA bank statements
+
+This adaptation supports document handling in Odoo Community Edition (CE)
+workflows that use the OCA modules
+[`account_statement_base`](https://github.com/OCA/account-reconcile/tree/19.0/account_statement_base)
+and [`account_reconcile_oca`](https://github.com/OCA/account-reconcile/tree/19.0/account_reconcile_oca).
+For example, attach a bank PDF to an existing `account.bank.statement` by passing
+the statement ID as `res_id`. Use `account.bank.statement.line` only when
+the document belongs to a single transaction.
+
+Both tools use Odoo's standard `ir.attachment` API. Neither OCA module is a
+dependency. Attaching evidence leaves reconciliation, journal entries and fiscal
+document processing to their respective workflows.
 
 ### Transports
 

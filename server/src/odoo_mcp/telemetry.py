@@ -72,6 +72,8 @@ KNOWN_TOOLS = frozenset(
         "odoo_api_catalog",
         "odoo_access_check",
         "odoo_record_documents",
+        "odoo_attachment_preflight",
+        "odoo_attachment_upload_verified",
         "odoo_import_preview",
         "odoo_import",
     }
