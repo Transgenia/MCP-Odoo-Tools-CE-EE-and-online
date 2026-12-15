@@ -86,6 +86,8 @@
               "odoo_add_automation",
               "odoo_add_field",
               "odoo_api_catalog",
+              "odoo_attachment_preflight",
+              "odoo_attachment_upload_verified",
               "odoo_connections",
               "odoo_create",
               "odoo_execute",

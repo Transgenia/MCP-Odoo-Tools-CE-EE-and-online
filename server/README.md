@@ -4,10 +4,10 @@ Clean-room MIT MCP server for Odoo — Community, Enterprise and online (SaaS),
 across major versions **10 to 19**. This is the Python package that backs the
 `MCP-Odoo-Tools-CE-EE-and-online` Claude plugin.
 
-It exposes 28 generic Odoo tools (search / read / search_read / create / write /
+It exposes 30 generic Odoo tools (search / read / search_read / create / write /
 unlink / execute / export / translate / report / version / connections, plus
 the Odoo Online tools: profile / API catalog / access check / record documents /
-import preview / import; see the root README) over a
+private attachment preflight and verified upload / import preview / import, described in the root README) over a
 transport layer that speaks JSON-2 (Odoo saas~18.4 / 19.0+, with an API key) or
 JSON-RPC, with automatic XML-RPC fallback, and a
 **cross-version compatibility layer** that resolves model/field names so a

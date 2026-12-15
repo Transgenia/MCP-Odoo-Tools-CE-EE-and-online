@@ -4,7 +4,7 @@
 
 The policy core is pure (no session, no Odoo), so every case here is a direct
 ``Policy.decide`` call. The tool table at the end mirrors the permission mapping
-the server will declare for its 28 tools, to check what ``tools/list`` hides.
+the server will declare for its 30 tools, to check what ``tools/list`` hides.
 """
 
 from __future__ import annotations
@@ -573,6 +573,11 @@ TOOLS = [
     Tool("odoo_translate_get", R, READS),
     Tool("odoo_api_catalog", R, INSPECTS),
     Tool("odoo_access_check", R, INSPECTS),
+    Tool("odoo_attachment_preflight", R, Access(arg_ops=("read",),
+                                               fixed=(("read", "ir.attachment"),))),
+    Tool("odoo_attachment_upload_verified", W, Access(
+        arg_ops=("read", "write"), fixed=(("read", "ir.attachment"),
+                                          ("create", "ir.attachment")))),
     Tool("odoo_record_documents", R, Access(arg_ops=("read",),
                                             fixed=(("read", "ir.attachment"),))),
     Tool("odoo_online_profile", R, Access(fixed=(
@@ -591,7 +596,7 @@ TOOLS = [
     Tool("odoo_execute", W, Access(dynamic=lambda args: [])),
 ]
 TOOL = {tool.name: tool for tool in TOOLS}
-WRITE_TOOLS = {"odoo_create", "odoo_write", "odoo_unlink", "odoo_translate_set",
+WRITE_TOOLS = {"odoo_attachment_upload_verified", "odoo_create", "odoo_write", "odoo_unlink", "odoo_translate_set",
                "odoo_import_preview", "odoo_import", "odoo_add_field", "odoo_add_automation",
                "odoo_execute"}
 
@@ -603,7 +608,7 @@ def hidden(p: Policy) -> set[str]:
 def test_the_tool_table_matches_the_registry() -> None:
     real = {tool.name: tool.read_only for tool in registry.all()}
     assert {tool.name: tool.read_only for tool in TOOLS} == real
-    assert len(real) == 28 and {name for name, ro in real.items() if not ro} == WRITE_TOOLS
+    assert len(real) == 30 and {name for name, ro in real.items() if not ro} == WRITE_TOOLS
 
 
 @pytest.mark.parametrize(("profile", "expected"), [
@@ -614,8 +619,8 @@ def test_the_tool_table_matches_the_registry() -> None:
 ])
 def test_hidden_tools_per_profile(profile: str, expected: set[str]) -> None:
     assert hidden(Policy(profile_name=profile)) == expected
-    assert len(TOOLS) - len(expected) == {"readonly": 19, "standard": 25, "builder": 28,
-                                          "full": 28}[profile]
+    assert len(TOOLS) - len(expected) == {"readonly": 20, "standard": 27, "builder": 30,
+                                          "full": 30}[profile]
 
 
 @pytest.mark.parametrize("profile", list(PROFILES))
