@@ -8,4 +8,10 @@ from . import crud, export, i18n, meta, online, report, studio
 # isort: split
 from . import attachments
 
-__all__ = ["attachments", "crud", "export", "i18n", "meta", "online", "report", "studio"]
+# The mass mailing tools come last: marketing uses crud's read_group, and
+# marketing_draft the helpers of marketing.
+# isort: split
+from . import marketing, marketing_draft
+
+__all__ = ["attachments", "crud", "export", "i18n", "marketing", "marketing_draft", "meta",
+           "online", "report", "studio"]

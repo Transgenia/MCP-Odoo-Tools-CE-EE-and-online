@@ -112,17 +112,18 @@ def test_tools_list_exposes_every_registered_tool() -> None:
         assert tool["inputSchema"]["type"] == "object"
 
 
-STANDARD_HIDDEN = {"odoo_unlink", "odoo_add_field", "odoo_add_automation"}
+STANDARD_HIDDEN = {"odoo_unlink", "odoo_add_field", "odoo_add_automation",
+                   "odoo_mailing_draft_write"}
 WRITE_TOOLS = {"odoo_attachment_upload_verified", "odoo_create", "odoo_write", "odoo_unlink", "odoo_translate_set",
                "odoo_import_preview", "odoo_import", "odoo_add_field", "odoo_add_automation",
-               "odoo_execute"}
+               "odoo_execute", "odoo_mailing_draft_write"}
 
 
 @pytest.mark.parametrize(("settings", "hidden"), [
     ({}, STANDARD_HIDDEN),  # the default profile
     ({"policy_profile": "readonly"}, WRITE_TOOLS),
     ({"policy_profile": "standard"}, STANDARD_HIDDEN),
-    ({"policy_profile": "builder"}, set()),
+    ({"policy_profile": "builder"}, {"odoo_mailing_draft_write"}),  # the outbound tier
     ({"policy_profile": "full"}, set()),
     ({"policy_profile": "full", "readonly": True}, WRITE_TOOLS),
     ({"policy_profile": "readonyl"}, {t.name for t in registry.all()} - {"odoo_version"}),
@@ -255,10 +256,10 @@ def test_entry_point_runs_on_the_standard_library_alone() -> None:
     by_id = {r["id"]: r for r in replies}
     assert by_id[1]["result"]["protocolVersion"] == "2025-03-26"
     assert "profile 'standard'" in by_id[1]["result"]["instructions"]
-    # the default profile "standard" lists 27 of the 30 tools
+    # the default profile "standard" lists 30 of the 34 tools
     listed = {t["name"] for t in by_id[2]["result"]["tools"]}
-    assert len(registry.all()) == 30
-    assert listed == {t.name for t in registry.all()} - STANDARD_HIDDEN and len(listed) == 27
+    assert len(registry.all()) == 34
+    assert listed == {t.name for t in registry.all()} - STANDARD_HIDDEN and len(listed) == 30
     assert by_id[3]["result"]["isError"] is True  # no model: refused before any session
     # a hidden tool called by name explains itself instead of "unknown tool"
     assert by_id[4]["result"]["isError"] is True

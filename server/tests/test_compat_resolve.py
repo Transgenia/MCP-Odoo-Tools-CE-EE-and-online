@@ -89,6 +89,14 @@ def test_capabilities() -> None:
     assert has_capability("jsonrpc_api_key", facts(17)) is True
     with pytest.raises(CompatError):
         assert_capability("api_key_auth", facts(12))
+    # mass mailing (best-effort boundaries): mailing.mailing and mailing.trace from 13,
+    # mailing.trace.trace_status from 15
+    assert has_capability("mass_mailing_models", facts(12)) is False
+    assert has_capability("mass_mailing_models", facts(13)) is True
+    assert has_capability("mailing_trace_status", facts(14)) is False
+    assert has_capability("mailing_trace_status", facts(15)) is True
+    with pytest.raises(CompatError, match="'mailing_trace_status' is not available on Odoo 14"):
+        assert_capability("mailing_trace_status", facts(14))
 
 
 def test_requires_edition() -> None:

@@ -193,4 +193,4 @@ def test_the_schema_has_the_loader_limits_and_patterns() -> None:
 def test_the_schema_names_every_tool() -> None:
     enum = _schema()["properties"]["tools"]["properties"]["disabled"]["items"]["enum"]
     assert enum == sorted(tool.name for tool in registry.all())
-    assert len(enum) == 30
+    assert len(enum) == 34

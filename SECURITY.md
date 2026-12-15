@@ -288,12 +288,15 @@ server keeps the Odoo credential, the same policy becomes real enforcement.
 
 - Set `ODOO_READONLY=1` for demos or safe exploration: the server no longer
   lists the non-read-only tools (`odoo_create/write/unlink/execute`,
-  `odoo_translate_set`, `odoo_attachment_upload_verified`, both Studio tools, and both import tools:
+  `odoo_translate_set`, `odoo_attachment_upload_verified`, `odoo_mailing_draft_write`,
+  both Studio tools, and both import tools:
   `odoo_import_preview` too, because its rolled-back dry run can still consume
   sequence numbers and fire webhooks), and refuses them with a clear error before
   touching Odoo when one is called by name. Reads, exports,
   `odoo_telemetry_preview` and the read-only Online tools (`odoo_online_profile`,
-  `odoo_api_catalog`, `odoo_access_check`, `odoo_record_documents`, `odoo_attachment_preflight`) keep
+  `odoo_api_catalog`, `odoo_access_check`, `odoo_record_documents`, `odoo_attachment_preflight`)
+  and the read-only mass mailing tools (`odoo_mailing_overview`,
+  `odoo_mailing_trace_summary`, `odoo_mailing_audience_check`) keep
   working. No permission profile or policy file can bring a write back while it
   is on. Unset + restart to re-enable writes. (The CLI fallback has no
   equivalent gate, nor a permission policy: its `write` command always attempts

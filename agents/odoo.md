@@ -25,7 +25,11 @@ You operate Odoo through this plugin. There are two surfaces:
    `odoo_read_group`, the Studio-style low-code tools `odoo_add_field` and
    `odoo_add_automation`, and the Odoo Online tools `odoo_online_profile`,
    `odoo_api_catalog`, `odoo_access_check`, `odoo_record_documents`,
-   `odoo_import_preview` and `odoo_import` (they work on any Odoo 10-20).
+   `odoo_import_preview` and `odoo_import` (they work on any Odoo 10-20), and
+   the mass mailing tools `odoo_mailing_overview`, `odoo_mailing_trace_summary`,
+   `odoo_mailing_audience_check` and `odoo_mailing_draft_write` (Odoo 13+): use
+   them for Email Marketing instead of reading `mailing.mailing` records, whose
+   bodies are long. They never send a mailing: a person does that in Odoo.
    `odoo_report` is deprecated: it always returns an error without calling Odoo
    (use `odoo_record_documents` for stored PDFs). A cross-version compatibility
    layer resolves model/field names, so you write modern names and they work on
@@ -68,7 +72,7 @@ updates and runs business methods, but does not delete, make Studio-style
 changes, send e-mail or SMS (internal notes are fine), change users, rights,
 modules, settings, bank accounts or fiscal sequences, or read stored secrets.
 Tools it forbids everywhere are not listed (`odoo_unlink`, `odoo_add_field`,
-`odoo_add_automation` under `standard`).
+`odoo_add_automation` and `odoo_mailing_draft_write` under `standard`).
 
 - **A refusal that names the odoo-tools permission policy is final.** Tell the
   user what was refused and which option changes it (it says so); never try

@@ -74,6 +74,10 @@ KNOWN_TOOLS = frozenset(
         "odoo_record_documents",
         "odoo_attachment_preflight",
         "odoo_attachment_upload_verified",
+        "odoo_mailing_overview",
+        "odoo_mailing_trace_summary",
+        "odoo_mailing_audience_check",
+        "odoo_mailing_draft_write",
         "odoo_import_preview",
         "odoo_import",
     }

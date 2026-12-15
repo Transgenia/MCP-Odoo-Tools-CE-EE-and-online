@@ -80,6 +80,15 @@ GOLDEN: dict[str, tuple[dict[str, Any], list[str]]] = {
         ["read:res.partner", "write:res.partner", "read:ir.attachment", "create:ir.attachment"]),
     "odoo_record_documents": ({"model": "account.move", "res_id": 7},
                               ["read:account.move", "read:ir.attachment"]),
+    "odoo_mailing_overview": ({"domain": [["state", "=", "draft"]], "limit": 5},
+                              ["read:mailing.mailing"]),
+    "odoo_mailing_trace_summary": ({"mailing_id": 7}, ["read:mailing.trace"]),
+    "odoo_mailing_audience_check": ({"model": "res.partner", "mailing_ids": [7, 8]},
+                                    ["read:res.partner", "read:mailing.mailing"]),
+    # copy_from: the copy is this tool's first change, so a mapping without it is caught
+    "odoo_mailing_draft_write": (
+        {"copy_from": 7, "name": "Aviso ES", "subject": "Aviso", "body_html": "<p>Hola</p>"},
+        ["read:mailing.mailing", "write:mailing.mailing", "create:mailing.mailing"]),
     "odoo_online_profile": ({}, ["read:res.users", "read:res.company", "read:res.users.apikeys",
                                 "read:ir.module.module", "inspect:res.partner"]),
     "odoo_report": ({"report_name": "account.report_invoice", "ids": [1]}, []),
@@ -109,11 +118,12 @@ GOLDEN: dict[str, tuple[dict[str, Any], list[str]]] = {
 
 WRITE_TOOLS = {"odoo_attachment_upload_verified", "odoo_create", "odoo_write", "odoo_unlink", "odoo_translate_set",
                "odoo_import_preview", "odoo_import", "odoo_add_field", "odoo_add_automation",
-               "odoo_execute"}
+               "odoo_execute", "odoo_mailing_draft_write"}
 # Design 6.7: which write tools may overwrite or delete.
 DESTRUCTIVE = {"odoo_attachment_upload_verified": False, "odoo_write": True, "odoo_unlink": True, "odoo_execute": True,
                "odoo_import": True, "odoo_translate_set": True, "odoo_add_automation": True,
-               "odoo_create": False, "odoo_add_field": False, "odoo_import_preview": False}
+               "odoo_create": False, "odoo_add_field": False, "odoo_import_preview": False,
+               "odoo_mailing_draft_write": True}
 
 
 class _Manager:
@@ -170,7 +180,7 @@ def test_a_tool_placed_by_hand_without_a_mapping_is_hidden_and_refused(
 # --- 2. the golden table ---------------------------------------------------------------
 
 def test_the_golden_table_has_one_row_per_tool() -> None:
-    assert len(TOOLS) == 30
+    assert len(TOOLS) == 34
     assert set(GOLDEN) == {tool.name for tool in TOOLS}
 
 
@@ -272,6 +282,10 @@ def test_every_argument_of_every_tool_is_classified() -> None:
         "relation", "selection", "required", "help", "code", "trigger", "report_name",
         # field names of other models in a schema change, not data a call reads
         "relation_field", "currency_field",
+        # the mass mailing tools: record ids, a sample size and the values of a draft.
+        # mailing_domain is text stored in the mailing: this call does not search with it
+        "mailing_id", "mailing_ids", "copy_from", "sample", "subject", "preview", "body_html",
+        "mailing_domain", "campaign_id", "mail_server_id", "email_from", "reply_to",
     }
     for tool in TOOLS:
         for name in tool.input_schema.get("properties", {}):
@@ -280,12 +294,12 @@ def test_every_argument_of_every_tool_is_classified() -> None:
 
 
 @pytest.mark.parametrize(("profile", "listed"), [
-    ("readonly", 20), ("standard", 27), ("builder", 30), ("full", 30)])
+    ("readonly", 23), ("standard", 30), ("builder", 33), ("full", 34)])
 def test_the_real_mappings_list_what_the_design_says(profile: str, listed: int) -> None:
     p = Policy(profile_name=profile)
     assert sum(p.tool_visible(tool) for tool in TOOLS) == listed
     assert sum(Policy(profile_name=profile, readonly=True).tool_visible(tool)
-               for tool in TOOLS) == 20
+               for tool in TOOLS) == 23
 
 
 # --- 4. the AST scan: every model a handler reaches is declared -------------------------

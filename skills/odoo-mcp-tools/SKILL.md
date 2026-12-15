@@ -64,6 +64,19 @@ Odoo Online installs data modules only (no custom Python), takes API calls on Cu
 
 Pace bulk work on Online (about 1 call per second, no parallel calls) and use `odoo_import` (at most 500 rows per call) instead of one `odoo_create` per record. An `id` column in an import holds external ids and updates the records that already have them.
 
+## Mass mailing (Email Marketing, Odoo 13+)
+
+A `mailing.mailing` record holds two long HTML bodies, so reading or writing it with the generic tools is costly. Four MCP tools answer in a few lines:
+
+| You need to... | Tool |
+| --- | --- |
+| List mailings with their state, audience size, statistics, sender and campaign, without the bodies | `odoo_mailing_overview` |
+| Reconcile a send: traces by status and by failure, and the ones still outgoing with a failure | `odoo_mailing_trace_summary` (Odoo 15+) |
+| Check that the language or level versions of a campaign share no recipient, and count contacts without e-mail, blacklisted or bounced | `odoo_mailing_audience_check` |
+| Write a draft: one HTML for both bodies, name with subject, and a verification with hashes instead of the bodies | `odoo_mailing_draft_write` (write; confirm with the user first; profile `full` or a policy entry for `mailing.mailing`) |
+
+No tool sends, schedules or tests a mailing: the user does that in Odoo. The body of a mailing is QWeb (`t-out`, `t-if`), not the `{{ }}` of its subject.
+
 ## Permission profile
 
 Since 1.5.0 the MCP server applies a permission profile on top of the Odoo user's
