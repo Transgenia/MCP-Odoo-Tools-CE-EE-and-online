@@ -1859,8 +1859,8 @@ def check_manifest(base: Path, files: list[str]) -> list[Finding]:
             out.append(Finding("UNKNOWN_KEY_CROSS_TOOL" if key == "icon" else "UNKNOWN_KEY", INFO,
                                rel, f"'{key}' is a directory listing field; Claude Code ignores "
                                "it and the directory reads it: no action needed (the portal's "
-                               "words). Whether the portal's blocking rule on config fields "
-                               "leaves the five listing fields out is unconfirmed", PORTAL))
+                               "words). The portal's review of v1.6.5 (b396533), whose manifest "
+                               "carries the five, raised no blocking finding on them", PORTAL))
         elif key not in KNOWN_KEYS:
             out.append(Finding("UNKNOWN_KEY", WARNING, rel, f"'{key}' is not a key of the "
                                "official manifest reference", REFERENCE))
@@ -2165,10 +2165,11 @@ def check_asset_references(rel: str, text: str, assets: dict[str, str],
     while @icon.png, a.icon.png and a name that ends a sentence (icon.png.) are that name. The
     plugin's own ``icon`` is the
     documented way to name an image; the caller passes it in ``skip``, and it is reported as a
-    note and not as a warning, because nothing in the portal's reviews shows that it is exempt
-    (the only manifest that named an image and was listed was a nested one, which is not the
-    plugin's own). Calibrated on one tree (v1.6.3: 4 files named the only PNG, 8 others named
-    images that do not exist and were not listed), so it is a reading of that, not a rule.
+    note and not as a warning: the only manifest that named an image and was listed was a nested
+    one, which is not the plugin's own (v1.6.3), and the review of v1.6.5 (b396533) did not list
+    the edition's own manifest, which names its icon. Calibrated on one tree (v1.6.3: 4 files
+    named the only PNG, 8 others named images that do not exist and were not listed), so it is a
+    reading of that, not a rule.
     ``index`` is what _asset_index made of ``assets``, for a caller that checks many texts.
     """
     out: list[Finding] = []
@@ -2220,10 +2221,10 @@ def check_asset_references(rel: str, text: str, assets: dict[str, str],
                 if name in skip:
                     out.append(Finding(
                         "UNREAD_ASSET_REFERENCED", INFO, rel, f"names {name}, the "
-                        "plugin's own icon: the documented way to name an image. Nothing "
-                        "in the portal's reviews shows that the plugin's own icon is "
-                        "exempt from this finding; if it is not, expect a hold for a "
-                        "reviewer", PORTAL, number))
+                        "plugin's own icon: the documented way to name an image. The "
+                        "portal's review of v1.6.5 (b396533) did not list the plugin's "
+                        "own icon under this finding; if a later review does, expect a "
+                        "hold for a reviewer", PORTAL, number))
                 else:
                     out.append(Finding(
                         "UNREAD_ASSET_REFERENCED", WARNING, rel, f"names {name}, an "

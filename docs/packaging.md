@@ -56,7 +56,9 @@ tag's `container` job finishes:
    select **Publish update** in the portal and turn the toggle back on. If the version is
    expected to fail the directory's policy check again (`docs/directory-channel.md`), leave
    the toggle off and do not select **Publish update** until Anthropic has answered: it is a
-   portal action that may not be undoable.
+   portal action that may not be undoable. While an appeal of a refused version is open, push
+   nothing to the tracked branch (`directory/odoo-tools`): a new commit replaces the refused
+   version and ends its appeal (`docs/directory-channel.md`, review of v1.6.5).
 5. Check that the version goes live. Each version of this plugin waits for an
    Anthropic reviewer: **Publish** (or **Publish update**) on the version is
    recorded as the request, and until someone selects it the version's **Review**
