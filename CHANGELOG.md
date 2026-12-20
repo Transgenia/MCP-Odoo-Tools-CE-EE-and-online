@@ -58,6 +58,18 @@ The format follows [Keep a Changelog](https://keepachangelog.com/) and
   setup preserves an existing credentials file. The CLI verifies access with an ID-only
   read on the selected model, including on older installations without contact rank fields.
 
+### Documentation
+
+- **For maintainers: the directory's refusal of the 1.6.5 edition.** `docs/directory-channel.md`
+  records the review of 10 December 2026: one blocking finding, "MCP servers that can't be
+  accepted automatically", on a commit that declares no MCP server. It records what the
+  review settles for the edition, the appeal to send before any new commit reaches the
+  tracked branch, the questions for Anthropic and Anthropic's newly documented request for
+  Verified status. `docs/packaging.md` says to push nothing to the tracked branch while an
+  appeal is open. The directory preflight's notes on the five listing fields and on the
+  plugin's own icon now cite that review instead of calling them unconfirmed; codes and
+  severities are unchanged. Nothing that the plugin does, reads or sends changes.
+
 ## [1.6.6] - 2026-11-25
 
 ### Documentation

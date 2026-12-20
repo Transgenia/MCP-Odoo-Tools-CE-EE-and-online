@@ -1,5 +1,155 @@
 # Distribution channels and Anthropic's directory
 
+## Review of v1.6.5 (`b396533`), refused on 10 December 2026
+
+Source: the Versions tab of the existing `odoo-tools` listing, printed by the product owner
+on 2026-12-20 (**portal only**; the print has no text layer, so its text was read from the
+images). The listing has tracked the `directory/odoo-tools` branch since 2026-11-23 ("Now
+tracking directory/odoo-tools"). Its plugin path is the repository root, so the directory
+scans the root of that branch, which is the edition. The live version is still v1.4.0
+(`26de374`): "Directory policy refused the newest version. The published version is
+unaffected."
+
+| Step | Result for `b396533` (v1.6.5) |
+|---|---|
+| Received | found by the scheduled check, 23 Nov |
+| Fetch | "Fetched and unpacked: 12 files, 40.3 kB", 26 Nov |
+| Validation | passed with one note, `ASSETS_PASSED_UNREAD` (the icon), 26 Nov |
+| Security scan | passed ("took 2 min"), 26 Nov |
+| Directory policy | refused, 10 Dec: `AUTO_REFUSED` (blocking), `UNKNOWN_KEY` (4 findings) and `UNKNOWN_KEY_CROSS_TOOL` (warnings) |
+| Review | "No reviewer action recorded for this version" |
+| Publish | not published: "Blocked from going live by directory policy", 10 Dec; "Rules: Not accepted by the automated review" |
+
+Against the live version v1.4.0 the portal counts 7 new findings and 8 fixed.
+
+### What the review settles
+
+The codes that the reviews of v1.6.1, v1.6.3 and v1.6.4 raised on code, credentials and assets
+are gone for the edition: none of `LOCAL_CODE_HOOK_COMMAND`, `LOCAL_CODE_MCP_SERVER`,
+`LOCAL_CODE_FILE_TYPE`, `LOCAL_CODE_UNKNOWN_KEY`, `MCP_FORWARDS_CREDENTIAL_ENV`,
+`UPDATE_ADDS_CREDENTIAL_FORWARD`, `RUNTIME_FETCH_EXEC` or `UNREAD_ASSET_REFERENCED` appears in the
+print, which lists every finding of the version's validation and policy steps. Two open questions of
+section 8 are answered for this tree: the five listing fields (`documentationUrl`, `supportUrl`,
+`privacyPolicyUrl`, `termsOfServiceUrl`, `icon`) do not raise `LOCAL_CODE_UNKNOWN_KEY` (question
+7), and the icon that the plugin's own manifest names is not held as `UNREAD_ASSET_REFERENCED`
+(question 9). The portal says "No action needed" for each of the five fields, and the plugins
+reference lists them as directory listing fields that Claude Code ignores, so they stay.
+`ASSETS_PASSED_UNREAD` is a note on the icon and needs nothing.
+
+### The blocking finding: `AUTO_REFUSED`
+
+"MCP servers that can't be accepted automatically". The portal's text, in full: "Remove the
+servers, or keep them as they are in the live version. If the plugin has never been live and a
+new commit is refused too, withdraw the submission under Settings and submit again. Withdrawing
+closes any open appeal." Then: "You can fix this and push or upload a new version, or appeal
+this decision." and "The automated review can't accept this version's MCP servers by itself."
+The finding names no file and no server. None of the public pages read for this section on
+2026-12-20 describes the code: `plugins/pre-submission-checklist.md`, `plugins/submit.md`,
+`directory/submission-status.md`, `directory/publish.md` (claude.com/docs) and
+`plugins-reference.md` (code.claude.com/docs), nor the documentation site's search.
+
+What the refused commit holds (**measured**):
+
+- `b396533` is a tree of 11 files: the manifest, the icon, `LICENSE`, `NOTICE.md`, `PRIVACY.md`,
+  `README.md`, `SUPPORT.md`, two commands and two skills. Its tree ID equals that of
+  `distribution/directory` on `main` (`4b37fa0`).
+- `.claude-plugin/plugin.json` has no `mcpServers`, `hooks`, `lspServers`, `userConfig` or
+  `channels` key, and the tree has no `.mcp.json`, `.lsp.json`, `hooks/` folder, `.mcpb` or
+  `.dxt` file.
+- `claude plugin validate distribution/directory --strict --profile directory --json` (Claude
+  Code 2.1.353) reports `provides.mcpServers: []`, `hosts.declared.servers: []`, no directory
+  finding and `incomplete: false`.
+- The 11 files hold 39,272 bytes. The portal counted 12 files and 40.3 kB. The difference is not
+  explained here.
+
+So the version already does the first remedy that the finding offers: v1.4.0 declares one local
+stdio server, `odoo`, and v1.6.5 declares none. The second remedy, keeping that server as it is
+in v1.4.0, would bring back a server whose entry file the edition does not ship, and the rules
+that refused v1.6.1 to v1.6.4 for a local server (sections 4 and 4a). No edit of the edition can
+remove a server that it does not declare.
+
+Readings of the finding, none confirmed by the portal or by a public page:
+
+1. **Taking the live version's server away is what the automated review cannot accept.** v1.4.0's
+   server is what people who installed from the directory run in Claude Code, and an update
+   that removes it changes what those installs can do. The finding speaks of servers that the
+   version has, which weighs against this reading, but its remedy text reads as a template.
+   (**inferred**)
+2. **The review reads a server from a skill or a command.** The only text of the edition that
+   names a server or one of its tools is one sentence of `commands/odoo-doctor.md`: "With Odoo
+   MCP Tools this is commonly `odoo_version`." Odoo MCP Tools is the full plugin's local server,
+   which the directory refused. No earlier portal list named a skill or a command under a server
+   rule. (**inferred**, low)
+3. **The state carried over from v1.6.4.** The finding's own text says that, for a plugin that
+   has never been live, "a new commit is refused too" can happen, so the rule's state can
+   outlast a commit. v1.6.4 (`b59da4d`) declared the full plugin's server with five environment
+   entries that v1.4.0 does not have. (**inferred**, low: the text says this of a plugin that
+   has never been live, and this one is live)
+
+Each reading is a question for Anthropic below, not a change to make. Rewording the doctor's
+sentence to move a finding is what the last paragraphs of section 4a rule out, and any new
+commit on the tracked branch ends the appeal of this version.
+
+### What to do, in this order
+
+1. **Appeal v1.6.5 before any commit reaches `directory/odoo-tools`.** **official**
+   (`plugins/submit.md`, Appeal a refusal or a rejection): "A refused version: if Anthropic
+   agrees, that version is published. A new commit replaces the version, and the appeal no
+   longer applies." A member who can edit the plugin can appeal each decision once, and the
+   portal offers it on this version. Merges to `main` do not reach the listing: it tracks
+   `directory/odoo-tools`, which changes only through the export described under "Reproducing
+   the submitted tree". Do not withdraw or delist: the listing is live, and the portal says that
+   withdrawing closes any open appeal. The appeal text is below.
+2. **Request Verified status for the organization.** **official** (`directory/publish.md`,
+   Prepare for review, read 2026-12-20): "You can ask for Verified status for your organization,
+   which is separate from the label on a connector listing. Select **Help and appeals** on the
+   **Submissions** page of the developer portal, then select **Request verified**. A request
+   needs a paid plan and a proven domain, and a person at Anthropic decides it." This supersedes
+   the portal text of v1.6.1 and v1.6.3 that section 3, fact 5, quotes ("no way to ask to
+   become Verified yet"). The owner makes the request from the owner's own account; no document
+   or credential goes through a conversation with Claude. Until Anthropic grants it, Transgenia
+   is not Verified and is not described as such. Whether Verified status changes how this
+   finding is decided is unknown (question 2 below).
+3. **Change the edition or the tracked branch only after Anthropic answers.** If the answer
+   names a file or a server, change that in `distribution/directory`, raise the edition's
+   `version`, export it as "Reproducing the submitted tree" describes, and record the next review
+   in this section.
+
+### Questions for Anthropic
+
+1. Which MCP server does `AUTO_REFUSED` on v1.6.5 refer to? The commit declares none.
+2. Is removing the live version's local server what the automated review cannot accept? If so,
+   what route does Anthropic expect for a publisher that replaces a local server with a version
+   that holds no code, and does Verified status change it?
+3. Does the policy read MCP servers or tools that a skill or a command names in its text?
+4. The portal fetched "12 files, 40.3 kB"; the commit has 11 files and 39,272 bytes. What is the
+   twelfth?
+
+### Appeal text (draft for the product owner)
+
+In English, as the portal's text is. Check the organization's name as the portal shows it, and
+send no credentials and no customer data.
+
+> Listing: Odoo Tools (odoo-tools), version 1.6.5, commit b396533 on the tracked branch
+> directory/odoo-tools. Status: refused by directory policy on 10 December 2026 with one
+> blocking finding, "MCP servers that can't be accepted automatically" (AUTO_REFUSED). The live
+> version, 1.4.0 (26de374), is unaffected.
+>
+> We ask that this version be published, or that the review name the MCP server it refers to.
+> Version 1.6.5 declares no MCP server: its .claude-plugin/plugin.json has no mcpServers key, and
+> the commit has no .mcp.json, no .mcpb or .dxt bundle, no hooks and no userConfig. It holds 11
+> files: the manifest, a PNG icon, a license, and Markdown (a README, a privacy notice, a support
+> page, a notice, two commands and two skills). "claude plugin validate --strict --profile
+> directory" (Claude Code 2.1.353) reports no MCP server and no directory finding, and the
+> version passed validation and the security scan on 26 November.
+>
+> The finding's first remedy, "Remove the servers", is what this version does: 1.4.0 declares one
+> local stdio server, and 1.6.5 removes it together with every hook and script. The skills use,
+> for reads, the Odoo connector that the user's organization has already authorized, and point
+> to Customize > Connectors when none is connected. If removing the live version's server is
+> what the automated review cannot accept, please tell us the route you expect for replacing a
+> local server with a version that contains no code.
+
 ## Current directory candidate
 
 The review of 23 November 2026 refused `b59da4d` (v1.6.4). The portal fetched 236
@@ -157,7 +307,8 @@ item 14): the 91 percent are install surfaces, not a count of people who cannot 
    inline program such as `python3 -c`
    in a hook or server command (the second hook of `hooks/hooks.json` is one, and the
    portal did not name it). The portal itself says there is no way to ask to become
-   Verified yet. Anthropic does have a public article on identity and business
+   Verified yet (superseded: since at least 2026-12-20, `directory/publish.md` documents a
+   **Request verified** step; see the review of v1.6.5). Anthropic does have a public article on identity and business
    verification (`support.claude.com/en/articles/14328960-identity-verification-on-claude`,
    dated 2026-08-11): it is "rolling out ... for a few use cases", asks an organization for
    its legal name, address and business registration number and a government photo ID of
@@ -394,7 +545,7 @@ describe the product: a local server, hooks, scripts, and a CLI with a `package.
 every warning would leave the version refused, and the live listing's folder cannot change
 (section 3, fact 2). The routes that can satisfy all four rules are the code-free edition
 (Channel B) and Verified status, which the portal says cannot be asked for yet (section 3,
-fact 5, and section 9, item 15).
+fact 5, and section 9, item 15; superseded on 2026-12-20, see the review of v1.6.5).
 
 ## 5. What this change does
 

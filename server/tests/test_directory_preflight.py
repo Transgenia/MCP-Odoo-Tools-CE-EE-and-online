@@ -433,9 +433,9 @@ def test_the_word_eval_is_a_note_and_never_a_failure(plugin: Path) -> None:
 
 def test_the_icon_of_the_manifest_a_markdown_image_and_an_svg_are_not_unread_asset_references(
         plugin: Path) -> None:
-    # The manifest's own icon is the documented way to name an image, but nothing in the portal's
-    # reviews shows that it is exempt: it is a note and never a warning. That is an assumption,
-    # kept so that the edition's gate stays clean, and the note says so. A Markdown image is how
+    # The manifest's own icon is the documented way to name an image, and the portal's review of
+    # v1.6.5 did not list it: it is a note and never a warning. One review is not a rule, so the
+    # note says what was observed and the edition's gate stays clean. A Markdown image is how
     # the checklist says to show one, and the portal did not count the SVG icon of v1.6.3.
     put(plugin, "README.md", README + "\n![logo](./.claude-plugin/icon.png)\n")
     put(plugin, "icon.svg", "<svg xmlns='http://www.w3.org/2000/svg'/>")

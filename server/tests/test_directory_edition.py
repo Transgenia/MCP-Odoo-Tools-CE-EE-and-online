@@ -176,9 +176,10 @@ def test_the_edition_is_versioned_with_the_repository() -> None:
 
 
 def test_the_editions_own_icon_is_a_note_and_an_assumption() -> None:
-    # Nothing in the portal's reviews shows that the plugin's own icon is exempt from
-    # UNREAD_ASSET_REFERENCED, so the edition's report says so in a note, and its gate stays clean
-    # on that assumption. If the portal holds the edition for it, this is the line to look at.
+    # The portal's review of v1.6.5 (b396533) did not list the edition's own manifest under
+    # UNREAD_ASSET_REFERENCED, although it names the icon. One review is not a rule, so the
+    # report keeps it as a note and the gate stays clean. If a later review holds the edition for
+    # it, this is the line to look at.
     report = _preflight().run(EDITION)
     named = [f for f in report["findings"] if f["code"] == "UNREAD_ASSET_REFERENCED"]
     assert [(f["severity"], f["path"]) for f in named] == [("info", ".claude-plugin/plugin.json")]
